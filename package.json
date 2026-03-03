@@ -24,7 +24,7 @@
     "react": "^18",
     "react-dom": "^18",
     "next": "14.2.35",
-    "three": "^0.160.0",
+    "three": "^0.183.2",
     "zustand": "^4",
     "satellite.js": "^4",
     "lucide-react": "latest"
