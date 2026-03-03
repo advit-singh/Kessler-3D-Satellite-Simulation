@@ -17,22 +17,20 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
-import { useSimulationStore } from '@/store/simulation'
 import {
-  getCatalog,
-  getSceneIndex,
-  useCatalogStore,
-  getRecordByNoradId,
-} from '@/store/catalog'
-import { useConjunctionStore } from '@/store/conjunction'
-import { requestPropagation } from '@/workers/index'
-import { createStarfield, disposeStarfield } from '@/scene/Starfield'
+  updateConjunctionLines,
+  clearConjunctionLines,
+} from '@/scene/ConjunctionLines'
 import {
   createEarthMesh,
   updateEarthRotation,
   disposeEarthMesh,
 } from '@/scene/EarthMesh'
-import { createSunLight, updateSunPosition } from '@/scene/SunLight'
+import {
+  showOrbitRing,
+  hideOrbitRing,
+  updateOrbitRing,
+} from '@/scene/OrbitRing'
 import {
   createOrbitalObjects,
   applyPositions,
@@ -40,18 +38,20 @@ import {
   highlightSelected,
   disposeOrbitalObjects,
 } from '@/scene/OrbitalObjects'
+import { createStarfield, disposeStarfield } from '@/scene/Starfield'
+import { createSunLight, updateSunPosition } from '@/scene/SunLight'
 import {
-  showOrbitRing,
-  hideOrbitRing,
-  updateOrbitRing,
-} from '@/scene/OrbitRing'
-import {
-  updateConjunctionLines,
-  clearConjunctionLines,
-} from '@/scene/ConjunctionLines'
+  getCatalog,
+  getSceneIndex,
+  useCatalogStore,
+  getRecordByNoradId,
+} from '@/store/catalog'
+import { useConjunctionStore } from '@/store/conjunction'
+import { useSimulationStore } from '@/store/simulation'
+import { requestPropagation } from '@/workers/index'
 
-import type { OrbitalObjectMeshes } from '@/scene/OrbitalObjects'
 import type { EarthGroup } from '@/scene/EarthMesh'
+import type { OrbitalObjectMeshes } from '@/scene/OrbitalObjects'
 import type { SunLightGroup } from '@/scene/SunLight'
 import type { MeshType } from '@/types'
 

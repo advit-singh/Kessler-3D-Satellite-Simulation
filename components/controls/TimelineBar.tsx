@@ -122,7 +122,9 @@ export function TimelineBar(): React.JSX.Element {
 
         {/* Bottom row: epoch label */}
         <div className="timeline-bar__epoch">
-          <span className="timeline-bar__epoch-text" suppressHydrationWarning>{epochLabel}</span>
+          <span className="timeline-bar__epoch-text" suppressHydrationWarning>
+            {epochLabel}
+          </span>
         </div>
       </div>
 

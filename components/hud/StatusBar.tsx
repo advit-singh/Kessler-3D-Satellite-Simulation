@@ -101,7 +101,9 @@ export function StatusBar(): React.JSX.Element {
           </div>
           <div className="status-bar__field">
             <span className="status-bar__label">SIMULATION</span>
-            <span className="status-bar__value" suppressHydrationWarning>{epochLabel}</span>
+            <span className="status-bar__value" suppressHydrationWarning>
+              {epochLabel}
+            </span>
           </div>
         </div>
       </div>

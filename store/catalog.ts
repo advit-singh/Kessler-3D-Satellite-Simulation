@@ -12,8 +12,8 @@
 import * as satellite from "satellite.js";
 import { create } from "zustand";
 
-import { deriveOrbitalElements } from "@/utils/orbital-math";
 import { applyFilters, DEFAULT_FILTER_STATE } from "@/store/filter";
+import { deriveOrbitalElements } from "@/utils/orbital-math";
 
 import type {
   CatalogMetadata,

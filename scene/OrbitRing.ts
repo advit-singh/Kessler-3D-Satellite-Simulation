@@ -54,7 +54,6 @@ function computeOrbitPoints(elements: OrbitalElements): Float32Array {
     const yOrb = r * Math.sin(trueAnomaly);
 
     /* Rotate orbital plane → ECI (argument of perigee + RAAN + inclination) */
-    const cosTA = Math.cos(trueAnomaly + argPe - argPe);
     const xPeri = xOrb * cosArgPe - yOrb * sinArgPe;
     const yPeri = xOrb * sinArgPe + yOrb * cosArgPe;
 
