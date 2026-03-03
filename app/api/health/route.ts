@@ -7,6 +7,7 @@
  */
 
 import { randomUUID } from "crypto";
+
 import { NextResponse } from "next/server";
 
 import { getAppVersion } from "@/lib/env";

@@ -7,6 +7,7 @@
  */
 
 import { randomUUID } from "crypto";
+
 import { NextResponse } from "next/server";
 
 import { getCronSecret } from "@/lib/env";
@@ -14,8 +15,8 @@ import { fetchTLEGroup } from "@/lib/fetch-celestrak";
 import { setCatalog } from "@/lib/redis-cache";
 import { parseTLECatalog } from "@/lib/tle-parser";
 
-import type { NextRequest } from "next/server";
 import type { ApiError, RefreshResponse } from "@/types";
+import type { NextRequest } from "next/server";
 
 const GROUPS = ["all", "active", "debris", "stations"] as const;
 

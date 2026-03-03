@@ -13,9 +13,8 @@ import { useEffect, useState, useCallback } from 'react'
 
 import { GhostButton } from '@/components/shared/GhostButton'
 import { MonoValue } from '@/components/shared/MonoValue'
-import { useCatalogStore, getRecordByNoradId } from '@/store/catalog'
-import { useSimulationStore } from '@/store/simulation'
 import { getSceneManager } from '@/scene/SceneCanvas'
+import { useCatalogStore, getRecordByNoradId } from '@/store/catalog'
 import {
   formatAltitude,
   formatVelocity,
@@ -23,7 +22,6 @@ import {
   formatPeriod,
   formatEccentricity,
   formatDistance,
-  formatDataAge,
 } from '@/utils/format'
 
 import type { SatelliteRecord, PropagatedState } from '@/types'
@@ -46,7 +44,6 @@ function formatTleEpoch(tle1: string): string {
 export function InfoPanel(): React.JSX.Element | null {
   const selectedNoradId = useCatalogStore((s) => s.selectedNoradId)
   const deselectObject = useCatalogStore((s) => s.deselectObject)
-  const epochMs = useSimulationStore((s) => s.epochMs)
 
   const [isSliding, setIsSliding] = useState(false)
   const [isVisible, setIsVisible] = useState(false)

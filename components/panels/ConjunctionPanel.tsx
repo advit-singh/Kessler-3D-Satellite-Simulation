@@ -11,8 +11,8 @@
 
 import { useEffect, useState, useCallback } from 'react'
 
-import { GhostButton } from '@/components/shared/GhostButton'
 import { ConjunctionEventCard } from '@/components/panels/ConjunctionEventCard'
+import { GhostButton } from '@/components/shared/GhostButton'
 import { useConjunctionStore } from '@/store/conjunction'
 import { formatEpoch } from '@/utils/format'
 
@@ -61,6 +61,7 @@ export function ConjunctionPanel(): React.JSX.Element | null {
     clearScan()
   }, [clearScan])
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleJumpToEvent = useCallback((_event: ConjunctionEvent) => {
     /* Jump camera to midpoint between the two objects */
     /* Implementation handled by SceneManager through store updates */

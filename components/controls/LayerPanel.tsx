@@ -11,8 +11,8 @@
 
 import { useState, useCallback, useEffect } from 'react'
 
-import { useFilterStore } from '@/store/filter'
 import { useCatalogStore } from '@/store/catalog'
+import { useFilterStore } from '@/store/filter'
 
 type LayerState = {
   isOrbitRingsVisible: boolean

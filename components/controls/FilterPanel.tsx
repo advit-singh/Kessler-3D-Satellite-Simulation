@@ -12,8 +12,8 @@
 import { useState, useCallback, useEffect } from 'react'
 
 import { GhostButton } from '@/components/shared/GhostButton'
-import { useFilterStore } from '@/store/filter'
 import { useCatalogStore } from '@/store/catalog'
+import { useFilterStore } from '@/store/filter'
 
 import type { OrbitalRegime, OperationalStatus } from '@/types'
 

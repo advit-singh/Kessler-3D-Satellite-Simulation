@@ -9,13 +9,11 @@
 
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef } from 'react'
 
 import { GhostButton } from '@/components/shared/GhostButton'
 import { useSimulationStore } from '@/store/simulation'
 import { formatEpoch, formatSpeedMultiplier } from '@/utils/format'
-
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 
 export function TimelineBar(): React.JSX.Element {
   const epochMs = useSimulationStore((s) => s.epochMs)
@@ -31,7 +29,6 @@ export function TimelineBar(): React.JSX.Element {
   const jumpToLive = useSimulationStore((s) => s.jumpToLive)
   const setPlaying = useSimulationStore((s) => s.setPlaying)
 
-  const [isDragging, setIsDragging] = useState(false)
   const previousSpeedRef = useRef(speed)
 
   const handleSliderChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,11 +39,9 @@ export function TimelineBar(): React.JSX.Element {
   const handleSliderStart = useCallback(() => {
     previousSpeedRef.current = speed
     setPlaying(false)
-    setIsDragging(true)
   }, [speed, setPlaying])
 
   const handleSliderEnd = useCallback(() => {
-    setIsDragging(false)
     if (previousSpeedRef.current !== 0) {
       setPlaying(true)
     }

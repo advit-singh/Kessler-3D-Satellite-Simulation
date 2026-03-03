@@ -9,15 +9,16 @@
  */
 
 import { randomUUID } from "crypto";
+
 import { NextResponse } from "next/server";
 
+import { readDemoCatalog } from "@/lib/demo-fallback";
 import { fetchTLEGroup } from "@/lib/fetch-celestrak";
 import { getCatalog, getCatalogAge, setCatalog } from "@/lib/redis-cache";
 import { parseTLECatalog } from "@/lib/tle-parser";
-import { readDemoCatalog } from "@/lib/demo-fallback";
 
+import type { ApiError, DataSource } from "@/types";
 import type { NextRequest } from "next/server";
-import type { ApiError, CatalogResponse, DataSource } from "@/types";
 
 const VALID_GROUPS = new Set(["all", "active", "debris", "stations"]);
 const MAX_CACHE_AGE_S = 7200;
