@@ -18,10 +18,14 @@ import { formatDataAge, formatEpoch } from '@/utils/format'
 function getDataSourceLabel(source: string | undefined): string {
   if (!source) return '—'
   switch (source) {
-    case 'CELESTRAK': return 'CELESTRAK'
-    case 'CACHE': return 'CACHE'
-    case 'DEMO': return 'DEMO'
-    default: return source.toUpperCase()
+    case 'CELESTRAK':
+      return 'CELESTRAK'
+    case 'CACHE':
+      return 'CACHE'
+    case 'DEMO':
+      return 'DEMO'
+    default:
+      return source.toUpperCase()
   }
 }
 
@@ -40,10 +44,10 @@ function getTleAgeWarning(ageSeconds: number | undefined): string {
 }
 
 export function StatusBar(): React.JSX.Element {
-  const visibleCount = useCatalogStore((s) => s.visibleCount)
-  const metadata = useCatalogStore((s) => s.metadata)
-  const isLoaded = useCatalogStore((s) => s.isLoaded)
-  const epochMs = useSimulationStore((s) => s.epochMs)
+  const visibleCount = useCatalogStore(s => s.visibleCount)
+  const metadata = useCatalogStore(s => s.metadata)
+  const isLoaded = useCatalogStore(s => s.isLoaded)
+  const epochMs = useSimulationStore(s => s.epochMs)
 
   /* Update TLE age every 60 seconds */
   const [tleAgeLabel, setTleAgeLabel] = useState('—')
@@ -72,13 +76,17 @@ export function StatusBar(): React.JSX.Element {
       >
         <div className="status-bar__header">
           <h1 className="status-bar__title">KESSLER</h1>
-          <p className="status-bar__subtitle">ORBITAL SURVEILLANCE SYSTEM v1.0</p>
+          <p className="status-bar__subtitle">
+            ORBITAL SURVEILLANCE SYSTEM v1.0
+          </p>
         </div>
 
         <div className="status-bar__fields">
           <div className="status-bar__field">
             <span className="status-bar__label">TRACKED OBJECTS</span>
-            <span className="status-bar__value">{visibleCount.toLocaleString()}</span>
+            <span className="status-bar__value">
+              {visibleCount.toLocaleString()}
+            </span>
           </div>
           <div className="status-bar__field">
             <span className="status-bar__label">DATA SOURCE</span>
@@ -87,12 +95,13 @@ export function StatusBar(): React.JSX.Element {
           <div className="status-bar__field">
             <span className="status-bar__label">TLE UPDATED</span>
             <span className="status-bar__value" style={{ color: ageColor }}>
-              {tleAgeLabel}{ageWarning}
+              {tleAgeLabel}
+              {ageWarning}
             </span>
           </div>
           <div className="status-bar__field">
             <span className="status-bar__label">SIMULATION</span>
-            <span className="status-bar__value">{epochLabel}</span>
+            <span className="status-bar__value" suppressHydrationWarning>{epochLabel}</span>
           </div>
         </div>
       </div>
@@ -111,8 +120,9 @@ export function StatusBar(): React.JSX.Element {
           padding: 16px 20px;
           opacity: 0;
           transform: translateY(-8px);
-          transition: opacity 280ms var(--ease-space),
-                      transform 280ms var(--ease-space);
+          transition:
+            opacity 280ms var(--ease-space),
+            transform 280ms var(--ease-space);
           pointer-events: none;
         }
 

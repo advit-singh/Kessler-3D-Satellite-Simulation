@@ -51,9 +51,13 @@ export function ConjunctionEventCard({
         </div>
 
         <div className="conjunction-card__objects">
-          <span className="conjunction-card__object-name">{event.objectA.name}</span>
+          <span className="conjunction-card__object-name">
+            {event.objectA.name}
+          </span>
           <span className="conjunction-card__separator">×</span>
-          <span className="conjunction-card__object-name">{event.objectB.name}</span>
+          <span className="conjunction-card__object-name">
+            {event.objectB.name}
+          </span>
         </div>
 
         <div className="conjunction-card__data">
@@ -67,10 +71,7 @@ export function ConjunctionEventCard({
             value={formatVelocity(event.relativeVelocity_km_s)}
             unit="km/s"
           />
-          <MonoValue
-            label="T-EVENT"
-            value={formatDuration(tEventSeconds)}
-          />
+          <MonoValue label="T-EVENT" value={formatDuration(tEventSeconds)} />
         </div>
 
         {onJumpToEvent && (

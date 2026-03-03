@@ -23,10 +23,10 @@ export function useSimulationClock(): {
   isLive: boolean
   isPlaying: boolean
 } {
-  const epochMs = useSimulationStore((s) => s.epochMs)
-  const speed = useSimulationStore((s) => s.speed)
-  const isLive = useSimulationStore((s) => s.isLive)
-  const isPlaying = useSimulationStore((s) => s.isPlaying)
+  const epochMs = useSimulationStore(s => s.epochMs)
+  const speed = useSimulationStore(s => s.speed)
+  const isLive = useSimulationStore(s => s.isLive)
+  const isPlaying = useSimulationStore(s => s.isPlaying)
 
   const epochLabel = formatEpoch(epochMs)
   const speedLabel = formatSpeedMultiplier(speed)

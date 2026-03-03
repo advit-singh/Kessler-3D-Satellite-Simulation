@@ -15,18 +15,39 @@ type SeverityBadgeProps = {
   readonly severity: ConjunctionSeverity
 }
 
-const SEVERITY_STYLES: Record<ConjunctionSeverity, {
-  color: string
-  fontWeight: number
-  hasLetterSpacing: boolean
-}> = {
-  CRITICAL: { color: 'var(--color-text-star)', fontWeight: 600, hasLetterSpacing: true },
-  HIGH: { color: 'var(--color-text-bright)', fontWeight: 400, hasLetterSpacing: false },
-  MODERATE: { color: 'var(--color-text-base)', fontWeight: 400, hasLetterSpacing: false },
-  LOW: { color: 'var(--color-text-dim)', fontWeight: 300, hasLetterSpacing: false },
+const SEVERITY_STYLES: Record<
+  ConjunctionSeverity,
+  {
+    color: string
+    fontWeight: number
+    hasLetterSpacing: boolean
+  }
+> = {
+  CRITICAL: {
+    color: 'var(--color-text-star)',
+    fontWeight: 600,
+    hasLetterSpacing: true,
+  },
+  HIGH: {
+    color: 'var(--color-text-bright)',
+    fontWeight: 400,
+    hasLetterSpacing: false,
+  },
+  MODERATE: {
+    color: 'var(--color-text-base)',
+    fontWeight: 400,
+    hasLetterSpacing: false,
+  },
+  LOW: {
+    color: 'var(--color-text-dim)',
+    fontWeight: 300,
+    hasLetterSpacing: false,
+  },
 }
 
-export function SeverityBadge({ severity }: SeverityBadgeProps): React.JSX.Element {
+export function SeverityBadge({
+  severity,
+}: SeverityBadgeProps): React.JSX.Element {
   const style = SEVERITY_STYLES[severity]
 
   return (

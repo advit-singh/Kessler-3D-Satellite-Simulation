@@ -8,20 +8,20 @@
  *   3. Bundled demo dataset (source: DEMO)
  */
 
-import { randomUUID } from "crypto";
+import { randomUUID } from 'crypto'
 
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server'
 
-import { readDemoCatalog } from "@/lib/demo-fallback";
-import { fetchTLEGroup } from "@/lib/fetch-celestrak";
-import { getCatalog, getCatalogAge, setCatalog } from "@/lib/redis-cache";
-import { parseTLECatalog } from "@/lib/tle-parser";
+import { readDemoCatalog } from '@/lib/demo-fallback'
+import { fetchTLEGroup } from '@/lib/fetch-celestrak'
+import { getCatalog, getCatalogAge, setCatalog } from '@/lib/redis-cache'
+import { parseTLECatalog } from '@/lib/tle-parser'
 
-import type { ApiError, DataSource } from "@/types";
-import type { NextRequest } from "next/server";
+import type { ApiError, DataSource } from '@/types'
+import type { NextRequest } from 'next/server'
 
-const VALID_GROUPS = new Set(["all", "active", "debris", "stations"]);
-const MAX_CACHE_AGE_S = 7200;
+const VALID_GROUPS = new Set(['all', 'active', 'debris', 'stations'])
+const MAX_CACHE_AGE_S = 7200
 
 /**
  * Creates consistent error response per docs/04 error envelope.
@@ -31,7 +31,7 @@ function errorResponse(
   message: string,
   status: number,
   isRetryable: boolean,
-  requestId: string,
+  requestId: string
 ): NextResponse<ApiError> {
   return NextResponse.json(
     {
@@ -45,50 +45,50 @@ function errorResponse(
     {
       status,
       headers: {
-        "X-Request-Id": requestId,
-        "Content-Type": "application/json",
+        'X-Request-Id': requestId,
+        'Content-Type': 'application/json',
       },
-    },
-  );
+    }
+  )
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const requestId = randomUUID();
+  const requestId = randomUUID()
 
   try {
-    const { searchParams } = request.nextUrl;
-    const group = searchParams.get("group") ?? "all";
-    const format = searchParams.get("format") ?? "json";
+    const { searchParams } = request.nextUrl
+    const group = searchParams.get('group') ?? 'all'
+    const format = searchParams.get('format') ?? 'json'
 
     /* Validate group parameter */
     if (!VALID_GROUPS.has(group)) {
       return errorResponse(
-        "INVALID_PARAMETER",
+        'INVALID_PARAMETER',
         `Invalid value for 'group'. Must be one of: all, active, debris, stations.`,
         400,
         false,
-        requestId,
-      );
+        requestId
+      )
     }
 
     /* Only JSON format in v1.0 */
-    if (format !== "json") {
+    if (format !== 'json') {
       return errorResponse(
-        "INVALID_PARAMETER",
+        'INVALID_PARAMETER',
         `Invalid value for 'format'. Only 'json' is supported in v1.0.`,
         400,
         false,
-        requestId,
-      );
+        requestId
+      )
     }
 
     /* ETag support: check If-None-Match */
-    const ifNoneMatch = request.headers.get("If-None-Match");
+    const ifNoneMatch = request.headers.get('If-None-Match')
 
     /* Step 1: Try cached catalog */
-    let source: DataSource = "CACHE";
-    let catalogResponse = await getCatalog(group);
-    const cacheAge_s = await getCatalogAge(group);
+    let source: DataSource = 'CACHE'
+    let catalogResponse = await getCatalog(group)
+    const cacheAge_s = await getCatalogAge(group)
 
     /* Step 2: If cache miss or expired, fetch from Celestrak */
     if (
@@ -96,50 +96,50 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       (cacheAge_s !== null && cacheAge_s > MAX_CACHE_AGE_S)
     ) {
       try {
-        const rawTle = await fetchTLEGroup(group);
-        const { objects, errors } = parseTLECatalog(rawTle);
+        const rawTle = await fetchTLEGroup(group)
+        const { objects, errors } = parseTLECatalog(rawTle)
 
         if (errors.length > 0) {
           console.warn(
             JSON.stringify({
-              level: "warn",
-              event: "TLE_PARSE_WARNINGS",
+              level: 'warn',
+              event: 'TLE_PARSE_WARNINGS',
               timestamp: new Date().toISOString(),
               metadata: { group, errorCount: errors.length },
-            }),
-          );
+            })
+          )
         }
 
-        const now = new Date().toISOString();
+        const now = new Date().toISOString()
         catalogResponse = {
           metadata: {
             fetchedAt: now,
             servedAt: now,
             objectCount: objects.length,
-            source: "CELESTRAK",
+            source: 'CELESTRAK',
             ageSeconds: 0,
             stale: false,
             demo: false,
           },
           objects,
-        };
-        source = "CELESTRAK";
+        }
+        source = 'CELESTRAK'
 
         /* Store in cache */
-        await setCatalog(group, catalogResponse);
+        await setCatalog(group, catalogResponse)
       } catch (fetchErr) {
         console.error(
           JSON.stringify({
-            level: "error",
-            event: "CELESTRAK_FETCH_FAILED",
+            level: 'error',
+            event: 'CELESTRAK_FETCH_FAILED',
             timestamp: new Date().toISOString(),
             metadata: { group, error: String(fetchErr) },
-          }),
-        );
+          })
+        )
 
         /* Step 3: If stale cache exists, return it */
         if (catalogResponse) {
-          source = "CACHE";
+          source = 'CACHE'
           catalogResponse = {
             ...catalogResponse,
             metadata: {
@@ -148,7 +148,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
               servedAt: new Date().toISOString(),
               ageSeconds: cacheAge_s ?? 0,
             },
-          };
+          }
         }
       }
     }
@@ -156,24 +156,24 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     /* Step 4: If still no data, use demo fallback */
     if (!catalogResponse) {
       try {
-        catalogResponse = await readDemoCatalog();
-        source = "DEMO";
+        catalogResponse = await readDemoCatalog()
+        source = 'DEMO'
       } catch (demoErr) {
         console.error(
           JSON.stringify({
-            level: "error",
-            event: "DEMO_FALLBACK_FAILED",
+            level: 'error',
+            event: 'DEMO_FALLBACK_FAILED',
             timestamp: new Date().toISOString(),
             metadata: { error: String(demoErr) },
-          }),
-        );
+          })
+        )
         return errorResponse(
-          "DATA_UNAVAILABLE",
-          "Unable to fetch TLE data from upstream source.",
+          'DATA_UNAVAILABLE',
+          'Unable to fetch TLE data from upstream source.',
           503,
           true,
-          requestId,
-        );
+          requestId
+        )
       }
     }
 
@@ -186,44 +186,44 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         source,
         ageSeconds: cacheAge_s ?? catalogResponse.metadata.ageSeconds,
       },
-    };
+    }
 
     /* ETag: use age as a simple cache validator */
-    const etag = `"${catalogResponse.metadata.ageSeconds}"`;
+    const etag = `"${catalogResponse.metadata.ageSeconds}"`
     if (ifNoneMatch === etag) {
       return new NextResponse(null, {
         status: 304,
         headers: {
-          "X-Request-Id": requestId,
+          'X-Request-Id': requestId,
           ETag: etag,
         },
-      });
+      })
     }
 
     return NextResponse.json(catalogResponse, {
       headers: {
-        "X-Request-Id": requestId,
-        "X-Data-Source": source,
-        "X-Cache-Age": String(catalogResponse.metadata.ageSeconds),
+        'X-Request-Id': requestId,
+        'X-Data-Source': source,
+        'X-Cache-Age': String(catalogResponse.metadata.ageSeconds),
         ETag: etag,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
-    });
+    })
   } catch (err) {
     console.error(
       JSON.stringify({
-        level: "error",
-        event: "CATALOG_ROUTE_ERROR",
+        level: 'error',
+        event: 'CATALOG_ROUTE_ERROR',
         timestamp: new Date().toISOString(),
         metadata: { error: String(err) },
-      }),
-    );
+      })
+    )
     return errorResponse(
-      "INTERNAL_ERROR",
-      "An unexpected error occurred.",
+      'INTERNAL_ERROR',
+      'An unexpected error occurred.',
       500,
       true,
-      requestId,
-    );
+      requestId
+    )
   }
 }

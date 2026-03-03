@@ -50,10 +50,7 @@ export function KeyboardHints(): React.JSX.Element | null {
 
   return (
     <>
-      <div
-        className="keyboard-hints"
-        style={{ opacity: isFadingOut ? 0 : 1 }}
-      >
+      <div className="keyboard-hints" style={{ opacity: isFadingOut ? 0 : 1 }}>
         DRAG TO ROTATE &middot; SCROLL TO ZOOM &middot; CLICK ANY OBJECT
       </div>
 

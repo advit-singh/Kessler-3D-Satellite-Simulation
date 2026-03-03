@@ -34,12 +34,12 @@ function countBySeverity(
 }
 
 export function ConjunctionPanel(): React.JSX.Element | null {
-  const events = useConjunctionStore((s) => s.events)
-  const status = useConjunctionStore((s) => s.status)
-  const progress = useConjunctionStore((s) => s.progress)
-  const objectsScanned = useConjunctionStore((s) => s.objectsScanned)
-  const scanEpochMs = useConjunctionStore((s) => s.scanEpochMs)
-  const clearScan = useConjunctionStore((s) => s.clearScan)
+  const events = useConjunctionStore(s => s.events)
+  const status = useConjunctionStore(s => s.status)
+  const progress = useConjunctionStore(s => s.progress)
+  const objectsScanned = useConjunctionStore(s => s.objectsScanned)
+  const scanEpochMs = useConjunctionStore(s => s.scanEpochMs)
+  const clearScan = useConjunctionStore(s => s.clearScan)
 
   const [isSliding, setIsSliding] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
@@ -93,9 +93,7 @@ export function ConjunctionPanel(): React.JSX.Element | null {
         <p className="conjunction-panel__meta">
           72H WINDOW · {objectsScanned.toLocaleString()} OBJECTS
         </p>
-        <p className="conjunction-panel__meta">
-          Scanned at: {scanTimeLabel}
-        </p>
+        <p className="conjunction-panel__meta">Scanned at: {scanTimeLabel}</p>
 
         {/* Scanning progress */}
         {status === 'scanning' && (
@@ -170,9 +168,7 @@ export function ConjunctionPanel(): React.JSX.Element | null {
         {/* Bottom actions */}
         {status === 'complete' && (
           <div className="conjunction-panel__actions">
-            <GhostButton onClick={handleClear}>
-              CLEAR SCAN
-            </GhostButton>
+            <GhostButton onClick={handleClear}>CLEAR SCAN</GhostButton>
           </div>
         )}
       </div>
@@ -193,8 +189,9 @@ export function ConjunctionPanel(): React.JSX.Element | null {
           padding: 24px;
           opacity: 0;
           transform: translateX(24px);
-          transition: opacity 280ms var(--ease-space),
-                      transform 280ms var(--ease-space);
+          transition:
+            opacity 280ms var(--ease-space),
+            transform 280ms var(--ease-space);
         }
 
         .conjunction-panel--open {

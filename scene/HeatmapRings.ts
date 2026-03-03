@@ -9,15 +9,15 @@
  * CSS variable spectrum. Recomputed every 10 simulation seconds when active.
  */
 
-import * as THREE from "three";
+import * as THREE from 'three'
 
-import type { SatelliteRecord } from "@/types";
+import type { SatelliteRecord } from '@/types'
 
-const BAND_WIDTH_KM = 50;
-const MIN_ALTITUDE_KM = 100;
-const MAX_ALTITUDE_KM = 2000;
-const EARTH_RADIUS_KM = 6371;
-const TORUS_TUBE_RADIUS = 0.003;
+const BAND_WIDTH_KM = 50
+const MIN_ALTITUDE_KM = 100
+const MAX_ALTITUDE_KM = 2000
+const EARTH_RADIUS_KM = 6371
+const TORUS_TUBE_RADIUS = 0.003
 
 /**
  * Heatmap color spectrum (achromatic per design system).
@@ -35,17 +35,17 @@ const HEAT_COLORS: readonly number[] = [
   0x9090c0, // heat-7
   0xb0b0d8, // heat-8
   0xd0d0f0, // heat-9: maximum density
-] as const;
+] as const
 
 interface DensityBand {
-  readonly altitudeMin_km: number;
-  readonly altitudeMax_km: number;
-  readonly count: number;
-  readonly normalizedDensity: number;
+  readonly altitudeMin_km: number
+  readonly altitudeMax_km: number
+  readonly count: number
+  readonly normalizedDensity: number
 }
 
-let currentRings: THREE.Mesh[] = [];
-let isActive = false;
+let currentRings: THREE.Mesh[] = []
+let isActive = false
 
 /**
  * Computes density bands from the satellite catalog.
@@ -55,47 +55,47 @@ let isActive = false;
  * and provides sufficient visual granularity for LEO.
  */
 export function computeDensityBands(
-  catalog: readonly SatelliteRecord[],
+  catalog: readonly SatelliteRecord[]
 ): DensityBand[] {
   const bandCount = Math.ceil(
-    (MAX_ALTITUDE_KM - MIN_ALTITUDE_KM) / BAND_WIDTH_KM,
-  );
-  const counts = new Array<number>(bandCount).fill(0);
+    (MAX_ALTITUDE_KM - MIN_ALTITUDE_KM) / BAND_WIDTH_KM
+  )
+  const counts = new Array<number>(bandCount).fill(0)
 
   /* Count objects per altitude band */
   for (const record of catalog) {
-    if (!record.isVisible) continue;
+    if (!record.isVisible) continue
 
-    const alt = record.elements.apogee_km;
-    if (alt < MIN_ALTITUDE_KM || alt > MAX_ALTITUDE_KM) continue;
+    const alt = record.elements.apogee_km
+    if (alt < MIN_ALTITUDE_KM || alt > MAX_ALTITUDE_KM) continue
 
-    const bandIndex = Math.floor((alt - MIN_ALTITUDE_KM) / BAND_WIDTH_KM);
+    const bandIndex = Math.floor((alt - MIN_ALTITUDE_KM) / BAND_WIDTH_KM)
     if (bandIndex >= 0 && bandIndex < bandCount) {
-      counts[bandIndex] = (counts[bandIndex] ?? 0) + 1;
+      counts[bandIndex] = (counts[bandIndex] ?? 0) + 1
     }
   }
 
   /* Find max count for normalization */
-  let maxCount = 0;
+  let maxCount = 0
   for (const c of counts) {
-    if (c > maxCount) maxCount = c;
+    if (c > maxCount) maxCount = c
   }
 
   /* Build band descriptors */
-  const bands: DensityBand[] = [];
+  const bands: DensityBand[] = []
   for (let i = 0; i < bandCount; i++) {
-    const count = counts[i] ?? 0;
-    if (count === 0) continue;
+    const count = counts[i] ?? 0
+    if (count === 0) continue
 
     bands.push({
       altitudeMin_km: MIN_ALTITUDE_KM + i * BAND_WIDTH_KM,
       altitudeMax_km: MIN_ALTITUDE_KM + (i + 1) * BAND_WIDTH_KM,
       count,
       normalizedDensity: maxCount > 0 ? count / maxCount : 0,
-    });
+    })
   }
 
-  return bands;
+  return bands
 }
 
 /**
@@ -104,43 +104,43 @@ export function computeDensityBands(
  */
 export function renderDensityBands(
   scene: THREE.Scene,
-  bands: DensityBand[],
+  bands: DensityBand[]
 ): void {
   /* Dispose existing rings */
-  disposeDensityBands(scene);
+  disposeDensityBands(scene)
 
   for (const band of bands) {
-    const midAltitude_km = (band.altitudeMin_km + band.altitudeMax_km) / 2;
-    const sceneRadius = (EARTH_RADIUS_KM + midAltitude_km) / EARTH_RADIUS_KM;
+    const midAltitude_km = (band.altitudeMin_km + band.altitudeMax_km) / 2
+    const sceneRadius = (EARTH_RADIUS_KM + midAltitude_km) / EARTH_RADIUS_KM
 
     /* Map normalized density to color index (0-9) */
-    const colorIndex = Math.min(Math.floor(band.normalizedDensity * 9), 9);
-    const hexColor = HEAT_COLORS[colorIndex] ?? 0x1a1a2e;
+    const colorIndex = Math.min(Math.floor(band.normalizedDensity * 9), 9)
+    const hexColor = HEAT_COLORS[colorIndex] ?? 0x1a1a2e
 
     /* Scale tube radius by density for visual emphasis */
-    const tubeScale = 0.5 + band.normalizedDensity * 1.5;
-    const tubeRadius = TORUS_TUBE_RADIUS * tubeScale;
+    const tubeScale = 0.5 + band.normalizedDensity * 1.5
+    const tubeRadius = TORUS_TUBE_RADIUS * tubeScale
 
-    const geometry = new THREE.TorusGeometry(sceneRadius, tubeRadius, 8, 64);
+    const geometry = new THREE.TorusGeometry(sceneRadius, tubeRadius, 8, 64)
     const material = new THREE.MeshBasicMaterial({
       color: hexColor,
       transparent: true,
       opacity: 0.3 + band.normalizedDensity * 0.4,
       depthWrite: false,
-    });
+    })
 
-    const ring = new THREE.Mesh(geometry, material);
-    ring.name = `heatmap-band-${band.altitudeMin_km}`;
+    const ring = new THREE.Mesh(geometry, material)
+    ring.name = `heatmap-band-${band.altitudeMin_km}`
 
     /* Torus lies in XZ plane by default — rotate to equatorial plane */
-    ring.rotation.x = Math.PI / 2;
-    ring.renderOrder = -1;
+    ring.rotation.x = Math.PI / 2
+    ring.renderOrder = -1
 
-    scene.add(ring);
-    currentRings.push(ring);
+    scene.add(ring)
+    currentRings.push(ring)
   }
 
-  isActive = true;
+  isActive = true
 }
 
 /**
@@ -148,24 +148,24 @@ export function renderDensityBands(
  */
 export function disposeDensityBands(scene: THREE.Scene): void {
   for (const ring of currentRings) {
-    scene.remove(ring);
-    ring.geometry.dispose();
-    const mat = ring.material;
+    scene.remove(ring)
+    ring.geometry.dispose()
+    const mat = ring.material
     if (Array.isArray(mat)) {
-      mat.forEach((m) => m.dispose());
+      mat.forEach(m => m.dispose())
     } else {
-      mat.dispose();
+      mat.dispose()
     }
   }
-  currentRings = [];
-  isActive = false;
+  currentRings = []
+  isActive = false
 }
 
 /**
  * Returns whether the heatmap is currently rendered.
  */
 export function isHeatmapActive(): boolean {
-  return isActive;
+  return isActive
 }
 
 /**
@@ -173,5 +173,5 @@ export function isHeatmapActive(): boolean {
  * When showing, requires a fresh computeDensityBands + renderDensityBands call.
  */
 export function hideHeatmap(scene: THREE.Scene): void {
-  disposeDensityBands(scene);
+  disposeDensityBands(scene)
 }

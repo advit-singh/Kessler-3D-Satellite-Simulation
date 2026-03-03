@@ -28,9 +28,12 @@ import type { SatelliteRecord, PropagatedState } from '@/types'
 
 function getStatusColor(status: string): string {
   switch (status) {
-    case 'OPERATIONAL': return 'var(--color-text-star)'
-    case 'NON_OPERATIONAL': return 'var(--color-text-muted)'
-    default: return 'var(--color-text-ghost)'
+    case 'OPERATIONAL':
+      return 'var(--color-text-star)'
+    case 'NON_OPERATIONAL':
+      return 'var(--color-text-muted)'
+    default:
+      return 'var(--color-text-ghost)'
   }
 }
 
@@ -42,8 +45,8 @@ function formatTleEpoch(tle1: string): string {
 }
 
 export function InfoPanel(): React.JSX.Element | null {
-  const selectedNoradId = useCatalogStore((s) => s.selectedNoradId)
-  const deselectObject = useCatalogStore((s) => s.deselectObject)
+  const selectedNoradId = useCatalogStore(s => s.selectedNoradId)
+  const deselectObject = useCatalogStore(s => s.deselectObject)
 
   const [isSliding, setIsSliding] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
@@ -192,9 +195,7 @@ export function InfoPanel(): React.JSX.Element | null {
         <div className="info-panel__section">
           <MonoValue label="TLE EPOCH" value={tleEpochLabel} />
           {isTleStale && (
-            <p className="info-panel__stale-warning">
-              ⚠ TLE DATA STALE
-            </p>
+            <p className="info-panel__stale-warning">⚠ TLE DATA STALE</p>
           )}
         </div>
 
@@ -205,9 +206,7 @@ export function InfoPanel(): React.JSX.Element | null {
           <GhostButton hasBorder onClick={handleTrack}>
             TRACK THIS OBJECT
           </GhostButton>
-          <GhostButton>
-            ADD TO CONJUNCTION SCAN
-          </GhostButton>
+          <GhostButton>ADD TO CONJUNCTION SCAN</GhostButton>
         </div>
       </div>
 
@@ -227,8 +226,9 @@ export function InfoPanel(): React.JSX.Element | null {
           padding: 24px;
           opacity: 0;
           transform: translateX(-24px);
-          transition: opacity 280ms var(--ease-space),
-                      transform 280ms var(--ease-space);
+          transition:
+            opacity 280ms var(--ease-space),
+            transform 280ms var(--ease-space);
         }
 
         .info-panel--open {

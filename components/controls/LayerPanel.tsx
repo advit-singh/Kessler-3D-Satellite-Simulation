@@ -30,15 +30,15 @@ export function LayerPanel(): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false)
   const [layers, setLayers] = useState<LayerState>(DEFAULT_LAYERS)
 
-  const showPayloads = useFilterStore((s) => s.showPayloads)
-  const showRocketBodies = useFilterStore((s) => s.showRocketBodies)
-  const showDebris = useFilterStore((s) => s.showDebris)
-  const setFilter = useFilterStore((s) => s.setFilter)
-  const visibleCount = useCatalogStore((s) => s.visibleCount)
-  const reapplyFilters = useCatalogStore((s) => s.reapplyFilters)
+  const showPayloads = useFilterStore(s => s.showPayloads)
+  const showRocketBodies = useFilterStore(s => s.showRocketBodies)
+  const showDebris = useFilterStore(s => s.showDebris)
+  const setFilter = useFilterStore(s => s.setFilter)
+  const visibleCount = useCatalogStore(s => s.visibleCount)
+  const reapplyFilters = useCatalogStore(s => s.reapplyFilters)
 
   const togglePanel = useCallback(() => {
-    setIsOpen((prev) => !prev)
+    setIsOpen(prev => !prev)
   }, [])
 
   /* Close on Escape */
@@ -60,12 +60,9 @@ export function LayerPanel(): React.JSX.Element {
     [setFilter, reapplyFilters]
   )
 
-  const toggleLayer = useCallback(
-    (key: keyof LayerState) => {
-      setLayers((prev) => ({ ...prev, [key]: !prev[key] }))
-    },
-    []
-  )
+  const toggleLayer = useCallback((key: keyof LayerState) => {
+    setLayers(prev => ({ ...prev, [key]: !prev[key] }))
+  }, [])
 
   return (
     <>
@@ -98,7 +95,9 @@ export function LayerPanel(): React.JSX.Element {
                 className="layer-panel__checkbox"
               />
               <span className="layer-panel__custom-check" />
-              <span className="layer-panel__toggle-label">Active Satellites</span>
+              <span className="layer-panel__toggle-label">
+                Active Satellites
+              </span>
             </label>
 
             <label className="layer-panel__toggle">
@@ -159,7 +158,9 @@ export function LayerPanel(): React.JSX.Element {
                 className="layer-panel__checkbox"
               />
               <span className="layer-panel__custom-check" />
-              <span className="layer-panel__toggle-label">Conjunction Lines</span>
+              <span className="layer-panel__toggle-label">
+                Conjunction Lines
+              </span>
             </label>
           </div>
         </div>

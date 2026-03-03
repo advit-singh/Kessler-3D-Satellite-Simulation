@@ -23,11 +23,13 @@ type LoadingPhase =
 export function LoadingScreen(): React.JSX.Element | null {
   const [isVisible, setIsVisible] = useState(true)
   const [isFadingOut, setIsFadingOut] = useState(false)
-  const [phase, setPhase] = useState<LoadingPhase>('INITIALIZING ORBITAL CATALOG...')
+  const [phase, setPhase] = useState<LoadingPhase>(
+    'INITIALIZING ORBITAL CATALOG...'
+  )
 
-  const isLoading = useCatalogStore((s) => s.isLoading)
-  const isLoaded = useCatalogStore((s) => s.isLoaded)
-  const objectCount = useCatalogStore((s) => s.objectCount)
+  const isLoading = useCatalogStore(s => s.isLoading)
+  const isLoaded = useCatalogStore(s => s.isLoaded)
+  const objectCount = useCatalogStore(s => s.objectCount)
 
   /* Progress through loading phases */
   useEffect(() => {
@@ -50,9 +52,11 @@ export function LoadingScreen(): React.JSX.Element | null {
 
   /* Expose the callback globally for SceneManager */
   useEffect(() => {
-    (window as unknown as Record<string, unknown>).__kesslerLoadingComplete = handleFirstFrame
+    ;(window as unknown as Record<string, unknown>).__kesslerLoadingComplete =
+      handleFirstFrame
     return () => {
-      delete (window as unknown as Record<string, unknown>).__kesslerLoadingComplete
+      delete (window as unknown as Record<string, unknown>)
+        .__kesslerLoadingComplete
     }
   }, [handleFirstFrame])
 
@@ -70,7 +74,8 @@ export function LoadingScreen(): React.JSX.Element | null {
 
   if (!isVisible) return null
 
-  const countDisplay = objectCount > 0 ? ` [${objectCount.toLocaleString()} OBJECTS]` : ''
+  const countDisplay =
+    objectCount > 0 ? ` [${objectCount.toLocaleString()} OBJECTS]` : ''
 
   return (
     <div
@@ -86,7 +91,8 @@ export function LoadingScreen(): React.JSX.Element | null {
         <h1 className="loading-screen__title">KESSLER</h1>
         <LoadingRing />
         <p className="loading-screen__status">
-          {phase}{countDisplay}
+          {phase}
+          {countDisplay}
         </p>
       </div>
 

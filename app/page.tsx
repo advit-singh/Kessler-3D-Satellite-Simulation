@@ -27,7 +27,7 @@ import { useCatalogStore } from '@/store/catalog'
 import type { CatalogResponse } from '@/types'
 
 const CATALOG_ENDPOINT = '/api/tle/catalog'
-const FETCH_TIMEOUT_MS = 8000
+const FETCH_TIMEOUT_MS = 30_000
 
 /**
  * Fetches the TLE catalog from the API with timeout and error handling.
@@ -55,8 +55,8 @@ async function fetchCatalog(): Promise<CatalogResponse> {
 
 export default function HomePage(): React.JSX.Element {
   const hasFetchedRef = useRef(false)
-  const loadCatalog = useCatalogStore((s) => s.loadCatalog)
-  const setLoading = useCatalogStore((s) => s.setLoading)
+  const loadCatalog = useCatalogStore(s => s.loadCatalog)
+  const setLoading = useCatalogStore(s => s.setLoading)
 
   const initCatalog = useCallback(async () => {
     if (hasFetchedRef.current) return

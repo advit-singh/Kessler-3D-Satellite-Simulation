@@ -16,25 +16,28 @@ import { useSimulationStore } from '@/store/simulation'
 import { formatEpoch, formatSpeedMultiplier } from '@/utils/format'
 
 export function TimelineBar(): React.JSX.Element {
-  const epochMs = useSimulationStore((s) => s.epochMs)
-  const speed = useSimulationStore((s) => s.speed)
-  const isPlaying = useSimulationStore((s) => s.isPlaying)
-  const isLive = useSimulationStore((s) => s.isLive)
-  const minEpochMs = useSimulationStore((s) => s.minEpochMs)
-  const maxEpochMs = useSimulationStore((s) => s.maxEpochMs)
-  const setEpoch = useSimulationStore((s) => s.setEpoch)
-  const speedUp = useSimulationStore((s) => s.speedUp)
-  const speedDown = useSimulationStore((s) => s.speedDown)
-  const togglePlayback = useSimulationStore((s) => s.togglePlayback)
-  const jumpToLive = useSimulationStore((s) => s.jumpToLive)
-  const setPlaying = useSimulationStore((s) => s.setPlaying)
+  const epochMs = useSimulationStore(s => s.epochMs)
+  const speed = useSimulationStore(s => s.speed)
+  const isPlaying = useSimulationStore(s => s.isPlaying)
+  const isLive = useSimulationStore(s => s.isLive)
+  const minEpochMs = useSimulationStore(s => s.minEpochMs)
+  const maxEpochMs = useSimulationStore(s => s.maxEpochMs)
+  const setEpoch = useSimulationStore(s => s.setEpoch)
+  const speedUp = useSimulationStore(s => s.speedUp)
+  const speedDown = useSimulationStore(s => s.speedDown)
+  const togglePlayback = useSimulationStore(s => s.togglePlayback)
+  const jumpToLive = useSimulationStore(s => s.jumpToLive)
+  const setPlaying = useSimulationStore(s => s.setPlaying)
 
   const previousSpeedRef = useRef(speed)
 
-  const handleSliderChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseFloat(e.target.value)
-    setEpoch(value)
-  }, [setEpoch])
+  const handleSliderChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = parseFloat(e.target.value)
+      setEpoch(value)
+    },
+    [setEpoch]
+  )
 
   const handleSliderStart = useCallback(() => {
     previousSpeedRef.current = speed
@@ -113,12 +116,13 @@ export function TimelineBar(): React.JSX.Element {
             aria-valuemax={maxEpochMs}
             aria-valuenow={epochMs}
             step={1000}
+            suppressHydrationWarning
           />
         </div>
 
         {/* Bottom row: epoch label */}
         <div className="timeline-bar__epoch">
-          <span className="timeline-bar__epoch-text">{epochLabel}</span>
+          <span className="timeline-bar__epoch-text" suppressHydrationWarning>{epochLabel}</span>
         </div>
       </div>
 
@@ -185,8 +189,13 @@ export function TimelineBar(): React.JSX.Element {
         }
 
         @keyframes pulse-dot {
-          0%, 100% { opacity: 0.5; }
-          50% { opacity: 1; }
+          0%,
+          100% {
+            opacity: 0.5;
+          }
+          50% {
+            opacity: 1;
+          }
         }
 
         .timeline-bar__speed {

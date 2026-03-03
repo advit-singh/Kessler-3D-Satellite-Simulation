@@ -34,33 +34,35 @@ const STATUS_OPTIONS: Array<{ value: OperationalStatus; label: string }> = [
 export function FilterPanel(): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false)
 
-  const countries = useFilterStore((s) => s.countries)
-  const altitudeMin_km = useFilterStore((s) => s.altitudeMin_km)
-  const altitudeMax_km = useFilterStore((s) => s.altitudeMax_km)
-  const showLEO = useFilterStore((s) => s.showLEO)
-  const showMEO = useFilterStore((s) => s.showMEO)
-  const showGEO = useFilterStore((s) => s.showGEO)
-  const showHEO = useFilterStore((s) => s.showHEO)
-  const showOperational = useFilterStore((s) => s.showOperational)
-  const showNonOperational = useFilterStore((s) => s.showNonOperational)
-  const showPartiallyOperational = useFilterStore((s) => s.showPartiallyOperational)
-  const showUnknownStatus = useFilterStore((s) => s.showUnknownStatus)
-  const launchYearMin = useFilterStore((s) => s.launchYearMin)
-  const launchYearMax = useFilterStore((s) => s.launchYearMax)
-  const setFilter = useFilterStore((s) => s.setFilter)
-  const setAltitudeRange = useFilterStore((s) => s.setAltitudeRange)
-  const setLaunchYearRange = useFilterStore((s) => s.setLaunchYearRange)
-  const addCountry = useFilterStore((s) => s.addCountry)
-  const removeCountry = useFilterStore((s) => s.removeCountry)
-  const clearCountries = useFilterStore((s) => s.clearCountries)
-  const resetAll = useFilterStore((s) => s.resetAll)
-  const visibleCount = useCatalogStore((s) => s.visibleCount)
-  const reapplyFilters = useCatalogStore((s) => s.reapplyFilters)
+  const countries = useFilterStore(s => s.countries)
+  const altitudeMin_km = useFilterStore(s => s.altitudeMin_km)
+  const altitudeMax_km = useFilterStore(s => s.altitudeMax_km)
+  const showLEO = useFilterStore(s => s.showLEO)
+  const showMEO = useFilterStore(s => s.showMEO)
+  const showGEO = useFilterStore(s => s.showGEO)
+  const showHEO = useFilterStore(s => s.showHEO)
+  const showOperational = useFilterStore(s => s.showOperational)
+  const showNonOperational = useFilterStore(s => s.showNonOperational)
+  const showPartiallyOperational = useFilterStore(
+    s => s.showPartiallyOperational
+  )
+  const showUnknownStatus = useFilterStore(s => s.showUnknownStatus)
+  const launchYearMin = useFilterStore(s => s.launchYearMin)
+  const launchYearMax = useFilterStore(s => s.launchYearMax)
+  const setFilter = useFilterStore(s => s.setFilter)
+  const setAltitudeRange = useFilterStore(s => s.setAltitudeRange)
+  const setLaunchYearRange = useFilterStore(s => s.setLaunchYearRange)
+  const addCountry = useFilterStore(s => s.addCountry)
+  const removeCountry = useFilterStore(s => s.removeCountry)
+  const clearCountries = useFilterStore(s => s.clearCountries)
+  const resetAll = useFilterStore(s => s.resetAll)
+  const visibleCount = useCatalogStore(s => s.visibleCount)
+  const reapplyFilters = useCatalogStore(s => s.reapplyFilters)
 
   const [countryInput, setCountryInput] = useState('')
 
   const togglePanel = useCallback(() => {
-    setIsOpen((prev) => !prev)
+    setIsOpen(prev => !prev)
   }, [])
 
   /* Close on Escape */
@@ -82,60 +84,106 @@ export function FilterPanel(): React.JSX.Element {
     setTimeout(() => reapplyFilters(), 0)
   }, [resetAll, reapplyFilters])
 
-  const handleAddCountry = useCallback((country: string) => {
-    addCountry(country)
-  }, [addCountry])
+  const handleAddCountry = useCallback(
+    (country: string) => {
+      addCountry(country)
+    },
+    [addCountry]
+  )
 
-  const handleRemoveCountry = useCallback((country: string) => {
-    removeCountry(country)
-  }, [removeCountry])
+  const handleRemoveCountry = useCallback(
+    (country: string) => {
+      removeCountry(country)
+    },
+    [removeCountry]
+  )
 
-  const handleCountryInputSubmit = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && countryInput.trim()) {
-      addCountry(countryInput.trim().toUpperCase())
-      setCountryInput('')
-    }
-  }, [countryInput, addCountry])
+  const handleCountryInputSubmit = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'Enter' && countryInput.trim()) {
+        addCountry(countryInput.trim().toUpperCase())
+        setCountryInput('')
+      }
+    },
+    [countryInput, addCountry]
+  )
 
   const isRegimeEnabled = (regime: OrbitalRegime): boolean => {
     switch (regime) {
-      case 'LEO': return showLEO
-      case 'MEO': return showMEO
-      case 'GEO': return showGEO
-      case 'HEO': return showHEO
+      case 'LEO':
+        return showLEO
+      case 'MEO':
+        return showMEO
+      case 'GEO':
+        return showGEO
+      case 'HEO':
+        return showHEO
     }
   }
 
   const isStatusEnabled = (status: OperationalStatus): boolean => {
     switch (status) {
-      case 'OPERATIONAL': return showOperational
-      case 'NON-OPERATIONAL': return showNonOperational
-      case 'PARTIALLY_OPERATIONAL': return showPartiallyOperational
-      case 'STANDBY': return showPartiallyOperational
-      case 'UNKNOWN': return showUnknownStatus
+      case 'OPERATIONAL':
+        return showOperational
+      case 'NON-OPERATIONAL':
+        return showNonOperational
+      case 'PARTIALLY_OPERATIONAL':
+        return showPartiallyOperational
+      case 'STANDBY':
+        return showPartiallyOperational
+      case 'UNKNOWN':
+        return showUnknownStatus
     }
   }
 
-  const toggleRegime = useCallback((regime: OrbitalRegime) => {
-    const state = useFilterStore.getState()
-    switch (regime) {
-      case 'LEO': setFilter({ showLEO: !state.showLEO }); break
-      case 'MEO': setFilter({ showMEO: !state.showMEO }); break
-      case 'GEO': setFilter({ showGEO: !state.showGEO }); break
-      case 'HEO': setFilter({ showHEO: !state.showHEO }); break
-    }
-  }, [setFilter])
+  const toggleRegime = useCallback(
+    (regime: OrbitalRegime) => {
+      const state = useFilterStore.getState()
+      switch (regime) {
+        case 'LEO':
+          setFilter({ showLEO: !state.showLEO })
+          break
+        case 'MEO':
+          setFilter({ showMEO: !state.showMEO })
+          break
+        case 'GEO':
+          setFilter({ showGEO: !state.showGEO })
+          break
+        case 'HEO':
+          setFilter({ showHEO: !state.showHEO })
+          break
+      }
+    },
+    [setFilter]
+  )
 
-  const toggleStatus = useCallback((status: OperationalStatus) => {
-    const state = useFilterStore.getState()
-    switch (status) {
-      case 'OPERATIONAL': setFilter({ showOperational: !state.showOperational }); break
-      case 'NON-OPERATIONAL': setFilter({ showNonOperational: !state.showNonOperational }); break
-      case 'PARTIALLY_OPERATIONAL': setFilter({ showPartiallyOperational: !state.showPartiallyOperational }); break
-      case 'STANDBY': setFilter({ showPartiallyOperational: !state.showPartiallyOperational }); break
-      case 'UNKNOWN': setFilter({ showUnknownStatus: !state.showUnknownStatus }); break
-    }
-  }, [setFilter])
+  const toggleStatus = useCallback(
+    (status: OperationalStatus) => {
+      const state = useFilterStore.getState()
+      switch (status) {
+        case 'OPERATIONAL':
+          setFilter({ showOperational: !state.showOperational })
+          break
+        case 'NON-OPERATIONAL':
+          setFilter({ showNonOperational: !state.showNonOperational })
+          break
+        case 'PARTIALLY_OPERATIONAL':
+          setFilter({
+            showPartiallyOperational: !state.showPartiallyOperational,
+          })
+          break
+        case 'STANDBY':
+          setFilter({
+            showPartiallyOperational: !state.showPartiallyOperational,
+          })
+          break
+        case 'UNKNOWN':
+          setFilter({ showUnknownStatus: !state.showUnknownStatus })
+          break
+      }
+    },
+    [setFilter]
+  )
 
   /* Count active filters for badge */
   const activeFilterCount = (() => {
@@ -143,7 +191,13 @@ export function FilterPanel(): React.JSX.Element {
     if (countries.size > 0) count++
     if (altitudeMin_km > 0 || altitudeMax_km < 50000) count++
     if (!showLEO || !showMEO || !showGEO || !showHEO) count++
-    if (!showOperational || !showNonOperational || !showPartiallyOperational || !showUnknownStatus) count++
+    if (
+      !showOperational ||
+      !showNonOperational ||
+      !showPartiallyOperational ||
+      !showUnknownStatus
+    )
+      count++
     if (launchYearMin > 1957 || launchYearMax < 2026) count++
     return count
   })()
@@ -174,7 +228,7 @@ export function FilterPanel(): React.JSX.Element {
               className="filter-panel__input"
               placeholder="Search country code..."
               value={countryInput}
-              onChange={(e) => setCountryInput(e.target.value)}
+              onChange={e => setCountryInput(e.target.value)}
               onKeyDown={handleCountryInputSubmit}
               aria-label="Country filter input"
             />
@@ -185,12 +239,14 @@ export function FilterPanel(): React.JSX.Element {
               >
                 All
               </button>
-              {QUICK_COUNTRIES.map((c) => (
+              {QUICK_COUNTRIES.map(c => (
                 <button
                   key={c}
                   className={`filter-panel__pill ${countries.has(c) ? 'filter-panel__pill--active' : ''}`}
                   onClick={() =>
-                    countries.has(c) ? handleRemoveCountry(c) : handleAddCountry(c)
+                    countries.has(c)
+                      ? handleRemoveCountry(c)
+                      : handleAddCountry(c)
                   }
                 >
                   {c}
@@ -211,9 +267,12 @@ export function FilterPanel(): React.JSX.Element {
                   type="number"
                   className="filter-panel__range-input"
                   value={altitudeMin_km}
-                  onChange={(e) => setAltitudeRange(
-                    parseInt(e.target.value, 10) || 0, altitudeMax_km,
-                  )}
+                  onChange={e =>
+                    setAltitudeRange(
+                      parseInt(e.target.value, 10) || 0,
+                      altitudeMax_km
+                    )
+                  }
                   aria-label="Minimum altitude in km"
                 />
                 <span className="filter-panel__range-unit">km</span>
@@ -224,9 +283,12 @@ export function FilterPanel(): React.JSX.Element {
                   type="number"
                   className="filter-panel__range-input"
                   value={altitudeMax_km}
-                  onChange={(e) => setAltitudeRange(
-                    altitudeMin_km, parseInt(e.target.value, 10) || 50000,
-                  )}
+                  onChange={e =>
+                    setAltitudeRange(
+                      altitudeMin_km,
+                      parseInt(e.target.value, 10) || 50000
+                    )
+                  }
                   aria-label="Maximum altitude in km"
                 />
                 <span className="filter-panel__range-unit">km</span>
@@ -239,7 +301,7 @@ export function FilterPanel(): React.JSX.Element {
           {/* Orbital Regime */}
           <div className="filter-panel__section">
             <div className="filter-panel__section-label">ORBITAL REGIME</div>
-            {REGIME_OPTIONS.map((opt) => (
+            {REGIME_OPTIONS.map(opt => (
               <label key={opt.value} className="filter-panel__toggle">
                 <input
                   type="checkbox"
@@ -257,8 +319,10 @@ export function FilterPanel(): React.JSX.Element {
 
           {/* Operational Status */}
           <div className="filter-panel__section">
-            <div className="filter-panel__section-label">OPERATIONAL STATUS</div>
-            {STATUS_OPTIONS.map((opt) => (
+            <div className="filter-panel__section-label">
+              OPERATIONAL STATUS
+            </div>
+            {STATUS_OPTIONS.map(opt => (
               <label key={opt.value} className="filter-panel__toggle">
                 <input
                   type="checkbox"
@@ -286,9 +350,12 @@ export function FilterPanel(): React.JSX.Element {
                   value={launchYearMin}
                   min={1957}
                   max={2026}
-                  onChange={(e) => setLaunchYearRange(
-                    parseInt(e.target.value, 10) || 1957, launchYearMax,
-                  )}
+                  onChange={e =>
+                    setLaunchYearRange(
+                      parseInt(e.target.value, 10) || 1957,
+                      launchYearMax
+                    )
+                  }
                   aria-label="Launch year from"
                 />
               </div>
@@ -300,9 +367,12 @@ export function FilterPanel(): React.JSX.Element {
                   value={launchYearMax}
                   min={1957}
                   max={2026}
-                  onChange={(e) => setLaunchYearRange(
-                    launchYearMin, parseInt(e.target.value, 10) || 2026,
-                  )}
+                  onChange={e =>
+                    setLaunchYearRange(
+                      launchYearMin,
+                      parseInt(e.target.value, 10) || 2026
+                    )
+                  }
                   aria-label="Launch year to"
                 />
               </div>
@@ -430,8 +500,9 @@ export function FilterPanel(): React.JSX.Element {
           padding: 2px 8px;
           cursor: pointer;
           letter-spacing: 0.1em;
-          transition: color var(--duration-instant) ease,
-                      border-color var(--duration-instant) ease;
+          transition:
+            color var(--duration-instant) ease,
+            border-color var(--duration-instant) ease;
         }
 
         .filter-panel__pill:hover {

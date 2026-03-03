@@ -28,15 +28,15 @@ export function useConjunctionScan(): {
   clearScan: () => void
   cancelScan: () => void
 } {
-  const startScan = useConjunctionStore((s) => s.startScan)
-  const updateProgress = useConjunctionStore((s) => s.updateProgress)
-  const completeScan = useConjunctionStore((s) => s.completeScan)
-  const failScan = useConjunctionStore((s) => s.failScan)
-  const clearScan = useConjunctionStore((s) => s.clearScan)
+  const startScan = useConjunctionStore(s => s.startScan)
+  const updateProgress = useConjunctionStore(s => s.updateProgress)
+  const completeScan = useConjunctionStore(s => s.completeScan)
+  const failScan = useConjunctionStore(s => s.failScan)
+  const clearScan = useConjunctionStore(s => s.clearScan)
 
   const triggerScan = useCallback(() => {
     const catalog = getCatalog()
-    const visibleObjects = catalog.filter((r) => r.isVisible && !r.isDecayed)
+    const visibleObjects = catalog.filter(r => r.isVisible && !r.isDecayed)
     const epochMs = useSimulationStore.getState().epochMs
 
     if (visibleObjects.length === 0) {
@@ -48,7 +48,7 @@ export function useConjunctionScan(): {
     startScan(visibleObjects.length, epochMs)
 
     /* Build worker request */
-    const tles = visibleObjects.map((r) => ({
+    const tles = visibleObjects.map(r => ({
       tle1: r.tle1,
       tle2: r.tle2,
       noradId: r.noradId,
@@ -68,10 +68,10 @@ export function useConjunctionScan(): {
 
     const scanStart = performance.now()
 
-    requestConjunctionScan(request, (progress) => {
+    requestConjunctionScan(request, progress => {
       updateProgress(progress)
     })
-      .then((response) => {
+      .then(response => {
         if (response.type === 'SCAN_COMPLETE') {
           const durationMs = performance.now() - scanStart
           completeScan(response.events, durationMs)

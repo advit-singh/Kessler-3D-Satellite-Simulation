@@ -32,8 +32,9 @@ type SelectedObjectData = {
  * Updates position data at 10fps via polling (not per-frame).
  */
 export function useSelectedObject(): SelectedObjectData {
-  const selectedNoradId = useCatalogStore((s) => s.selectedNoradId)
-  const [propagatedState, setPropagatedState] = useState<PropagatedState | null>(null)
+  const selectedNoradId = useCatalogStore(s => s.selectedNoradId)
+  const [propagatedState, setPropagatedState] =
+    useState<PropagatedState | null>(null)
   const [elements, setElements] = useState<OrbitalElements | null>(null)
   const [record, setRecord] = useState<SatelliteRecord | null>(null)
 

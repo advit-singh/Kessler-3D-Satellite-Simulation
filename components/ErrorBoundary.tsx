@@ -70,7 +70,7 @@ export class ErrorBoundary extends React.Component<
   private startCountdown(): void {
     this.clearCountdown()
     this.countdownTimer = setInterval(() => {
-      this.setState((prev) => {
+      this.setState(prev => {
         const next = prev.countdownSeconds - 1
         if (next <= 0) {
           this.clearCountdown()
@@ -104,9 +104,7 @@ export class ErrorBoundary extends React.Component<
         <div className="error-boundary__content">
           <h1 className="error-boundary__title">SYSTEM FAULT</h1>
           <div className="error-boundary__divider" />
-          <p className="error-boundary__message">
-            {this.state.errorMessage}
-          </p>
+          <p className="error-boundary__message">{this.state.errorMessage}</p>
           <p className="error-boundary__countdown">
             REINITIALIZING IN {this.state.countdownSeconds}s
           </p>
@@ -183,8 +181,9 @@ export class ErrorBoundary extends React.Component<
             padding: 8px 24px;
             cursor: pointer;
             margin-top: 8px;
-            transition: color var(--duration-instant) ease,
-                        border-color var(--duration-instant) ease;
+            transition:
+              color var(--duration-instant) ease,
+              border-color var(--duration-instant) ease;
           }
 
           .error-boundary__reload:hover {

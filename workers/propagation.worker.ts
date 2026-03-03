@@ -12,56 +12,56 @@
  *   Worker → Main: ERROR { message }
  */
 
-import * as satellite from "satellite.js";
+import * as satellite from 'satellite.js'
 
 import type {
   PropagationWorkerRequest,
   PropagationWorkerResponse,
-} from "@/types";
+} from '@/types'
 
 /** Earth radius in km — conversion factor to scene units. */
-const EARTH_RADIUS_KM = 6371;
+const EARTH_RADIUS_KM = 6371
 
 /**
  * Handles incoming propagation batch requests.
  */
 function handlePropagateBatch(
-  request: PropagationWorkerRequest,
-): Extract<PropagationWorkerResponse, { type: "POSITIONS" }> {
-  const { tles, epochMs } = request;
-  const date = new Date(epochMs);
-  const count = tles.length;
+  request: PropagationWorkerRequest
+): Extract<PropagationWorkerResponse, { type: 'POSITIONS' }> {
+  const { tles, epochMs } = request
+  const date = new Date(epochMs)
+  const count = tles.length
 
   /**
    * Pack positions into a flat Float32Array: [x0,y0,z0, x1,y1,z1, ...]
    * Each xyz triplet is in scene units (1 unit = EARTH_RADIUS_KM).
    */
-  const positions = new Float32Array(count * 3);
+  const positions = new Float32Array(count * 3)
 
   for (let i = 0; i < count; i++) {
-    const tle = tles[i];
+    const tle = tles[i]
     if (!tle) {
       /* Mark as invalid */
-      positions[i * 3] = NaN;
-      positions[i * 3 + 1] = NaN;
-      positions[i * 3 + 2] = NaN;
-      continue;
+      positions[i * 3] = NaN
+      positions[i * 3 + 1] = NaN
+      positions[i * 3 + 2] = NaN
+      continue
     }
 
     try {
-      const satrec = satellite.twoline2satrec(tle.tle1, tle.tle2);
-      const result = satellite.propagate(satrec, date);
+      const satrec = satellite.twoline2satrec(tle.tle1, tle.tle2)
+      const result = satellite.propagate(satrec, date)
 
       /* satellite.js returns false on propagation failure */
-      if (typeof result.position === "boolean" || !result.position) {
+      if (typeof result.position === 'boolean' || !result.position) {
         /* Decayed or failed — mark as NaN */
-        positions[i * 3] = NaN;
-        positions[i * 3 + 1] = NaN;
-        positions[i * 3 + 2] = NaN;
-        continue;
+        positions[i * 3] = NaN
+        positions[i * 3 + 1] = NaN
+        positions[i * 3 + 2] = NaN
+        continue
       }
 
-      const eciPos = result.position as { x: number; y: number; z: number };
+      const eciPos = result.position as { x: number; y: number; z: number }
 
       /* Detect NaN/Infinity in ECI output */
       if (
@@ -69,29 +69,29 @@ function handlePropagateBatch(
         !Number.isFinite(eciPos.y) ||
         !Number.isFinite(eciPos.z)
       ) {
-        positions[i * 3] = NaN;
-        positions[i * 3 + 1] = NaN;
-        positions[i * 3 + 2] = NaN;
-        continue;
+        positions[i * 3] = NaN
+        positions[i * 3 + 1] = NaN
+        positions[i * 3 + 2] = NaN
+        continue
       }
 
       /* Convert ECI km → scene units */
-      positions[i * 3] = eciPos.x / EARTH_RADIUS_KM;
-      positions[i * 3 + 1] = eciPos.y / EARTH_RADIUS_KM;
-      positions[i * 3 + 2] = eciPos.z / EARTH_RADIUS_KM;
+      positions[i * 3] = eciPos.x / EARTH_RADIUS_KM
+      positions[i * 3 + 1] = eciPos.y / EARTH_RADIUS_KM
+      positions[i * 3 + 2] = eciPos.z / EARTH_RADIUS_KM
     } catch {
       /* Any exception during propagation → mark as decayed */
-      positions[i * 3] = NaN;
-      positions[i * 3 + 1] = NaN;
-      positions[i * 3 + 2] = NaN;
+      positions[i * 3] = NaN
+      positions[i * 3 + 1] = NaN
+      positions[i * 3 + 2] = NaN
     }
   }
 
   return {
-    type: "POSITIONS",
+    type: 'POSITIONS',
     positions,
     epochMs,
-  };
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -99,21 +99,21 @@ function handlePropagateBatch(
    ═══════════════════════════════════════════════════════════════════ */
 
 self.onmessage = (event: MessageEvent<PropagationWorkerRequest>) => {
-  const request = event.data;
+  const request = event.data
 
   try {
-    if (request.type === "PROPAGATE_BATCH") {
-      const response = handlePropagateBatch(request);
+    if (request.type === 'PROPAGATE_BATCH') {
+      const response = handlePropagateBatch(request)
 
       /* Transfer the Float32Array buffer — zero-copy to main thread */
-      const transferable = [response.positions.buffer] as Transferable[];
-      (self as unknown as Worker).postMessage(response, transferable);
+      const transferable = [response.positions.buffer] as Transferable[]
+      ;(self as unknown as Worker).postMessage(response, transferable)
     }
   } catch (err) {
     const errorResponse: PropagationWorkerResponse = {
-      type: "ERROR",
+      type: 'ERROR',
       message: `Propagation worker error: ${String(err)}`,
-    };
-    (self as unknown as Worker).postMessage(errorResponse);
+    }
+    ;(self as unknown as Worker).postMessage(errorResponse)
   }
-};
+}

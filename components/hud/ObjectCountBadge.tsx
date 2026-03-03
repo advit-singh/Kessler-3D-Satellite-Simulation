@@ -12,8 +12,8 @@
 import { useCatalogStore } from '@/store/catalog'
 
 export function ObjectCountBadge(): React.JSX.Element {
-  const visibleCount = useCatalogStore((s) => s.visibleCount)
-  const isLoaded = useCatalogStore((s) => s.isLoaded)
+  const visibleCount = useCatalogStore(s => s.visibleCount)
+  const isLoaded = useCatalogStore(s => s.isLoaded)
 
   return (
     <>
@@ -21,7 +21,9 @@ export function ObjectCountBadge(): React.JSX.Element {
         className={`count-badge ${isLoaded ? 'count-badge--visible' : ''}`}
         aria-label={`${visibleCount} objects visible`}
       >
-        <span className="count-badge__number">{visibleCount.toLocaleString()}</span>
+        <span className="count-badge__number">
+          {visibleCount.toLocaleString()}
+        </span>
         <span className="count-badge__label">OBJ</span>
       </div>
 
