@@ -1,0 +1,178 @@
+/* Kessler — Global Styles & Design Tokens
+ * Source of truth: docs/02-user-journey-flow.md Section 0.1, 0.2, 0.3
+ * All color values, typography, and animation tokens are defined here.
+ * Components MUST reference CSS custom properties — never hardcode values.
+ */
+
+/* ═══════════════════════════════════════════════════════════════════
+   DESIGN TOKENS
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Backgrounds */
+  --color-void: #000000;
+  --color-space: #04040a;
+  --color-surface-0: #0a0a12;
+  --color-surface-1: #0f0f1a;
+  --color-surface-2: #16161f;
+  --color-surface-3: #1e1e2a;
+
+  /* Borders & Dividers */
+  --color-border-dim: #1a1a26;
+  --color-border-mid: #2a2a3a;
+  --color-border-bright: #3a3a50;
+
+  /* Text */
+  --color-text-ghost: #2a2a40;
+  --color-text-muted: #4a4a6a;
+  --color-text-dim: #7070a0;
+  --color-text-base: #a0a0c0;
+  --color-text-bright: #c8c8e0;
+  --color-text-star: #eeeef8;
+  --color-text-white: #f8f8ff;
+
+  /* 3D Scene Object Colors */
+  --color-object-active: #d0d0e8;
+  --color-object-debris: #505068;
+  --color-object-rocket: #808098;
+  --color-object-selected: #ffffff;
+  --color-object-conjunction: #c8c8c8;
+
+  /* Heatmap Spectrum (luminance only — no hue shift) */
+  --color-heat-0: #0a0a14;
+  --color-heat-1: #14141e;
+  --color-heat-2: #1e1e2e;
+  --color-heat-3: #2a2a3e;
+  --color-heat-4: #3a3a52;
+  --color-heat-5: #4e4e68;
+  --color-heat-6: #666680;
+  --color-heat-7: #848498;
+  --color-heat-8: #a8a8bc;
+  --color-heat-9: #d0d0e0;
+
+  /* Glassmorphism Panels */
+  --panel-bg: rgba(10, 10, 18, 0.82);
+  --panel-bg-hover: rgba(14, 14, 24, 0.90);
+  --panel-blur: 12px;
+  --panel-border: 1px solid rgba(58, 58, 80, 0.6);
+
+  /* Typography Scale */
+  --text-xs: 10px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+
+  /* Easing */
+  --ease-space: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-sharp: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-appear: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Durations */
+  --duration-instant: 80ms;
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 480ms;
+  --duration-reveal: 800ms;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CSS RESET
+   ═══════════════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-space);
+  color: var(--color-text-base);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: var(--text-base);
+  font-weight: 300;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CUSTOM SCROLLBAR
+   ═══════════════════════════════════════════════════════════════════ */
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-mid);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border-bright);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-mid) transparent;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TAILWIND DIRECTIVES
+   ═══════════════════════════════════════════════════════════════════ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════
+   GLOBAL UTILITY CLASSES
+   ═══════════════════════════════════════════════════════════════════ */
+
+.font-mono-data {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+}
+
+.label-caps {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 400;
+}
+
+.panel-glass {
+  background: var(--panel-bg);
+  backdrop-filter: blur(var(--panel-blur));
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  border: var(--panel-border);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
