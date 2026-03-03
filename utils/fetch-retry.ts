@@ -6,11 +6,11 @@
  * Retry on network errors and 5xx only; fail immediately on 4xx.
  */
 
-import { CelestrakFetchError } from '@/lib/errors'
+import { CelestrakFetchError } from "@/lib/errors";
 
-const DEFAULT_RETRIES = 3
-const BASE_DELAY_MS = 2000
-const FETCH_TIMEOUT_MS = 8000
+const DEFAULT_RETRIES = 3;
+const BASE_DELAY_MS = 2000;
+const FETCH_TIMEOUT_MS = 8000;
 
 /**
  * Fetches a URL with exponential backoff retry.
@@ -20,16 +20,16 @@ const FETCH_TIMEOUT_MS = 8000
 export async function fetchWithRetry<T>(
   url: string,
   options: RequestInit = {},
-  retries: number = DEFAULT_RETRIES
+  retries: number = DEFAULT_RETRIES,
 ): Promise<T> {
-  let lastError: Error | null = null
+  let lastError: Error | null = null;
 
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const response = await fetch(url, {
         ...options,
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      })
+      });
 
       /* 4xx errors are not retryable — fail immediately */
       if (response.status >= 400 && response.status < 500) {
@@ -37,8 +37,8 @@ export async function fetchWithRetry<T>(
           `Client error ${response.status}: ${response.statusText}`,
           response.status,
           attempt,
-          false
-        )
+          false,
+        );
       }
 
       /* 5xx errors are retryable */
@@ -47,34 +47,34 @@ export async function fetchWithRetry<T>(
           `Server error ${response.status}: ${response.statusText}`,
           response.status,
           attempt,
-          true
-        )
+          true,
+        );
       }
 
-      const data = await response.json() as T
-      return data
+      const data = (await response.json()) as T;
+      return data;
     } catch (err) {
-      lastError = err instanceof Error ? err : new Error(String(err))
+      lastError = err instanceof Error ? err : new Error(String(err));
 
       /* Do not retry non-retryable errors */
       if (err instanceof CelestrakFetchError && !err.isRetryable) {
-        throw err
+        throw err;
       }
 
       /* If we have retries left, wait with exponential backoff */
       if (attempt < retries) {
-        const delay_ms = BASE_DELAY_MS * Math.pow(2, attempt - 1)
-        await new Promise(resolve => setTimeout(resolve, delay_ms))
+        const delay_ms = BASE_DELAY_MS * Math.pow(2, attempt - 1);
+        await new Promise((resolve) => setTimeout(resolve, delay_ms));
       }
     }
   }
 
   throw new CelestrakFetchError(
-    `All ${retries} retry attempts failed: ${lastError?.message ?? 'Unknown error'}`,
+    `All ${retries} retry attempts failed: ${lastError?.message ?? "Unknown error"}`,
     null,
     retries,
-    true
-  )
+    true,
+  );
 }
 
 /**
@@ -83,24 +83,24 @@ export async function fetchWithRetry<T>(
 export async function fetchTextWithRetry(
   url: string,
   options: RequestInit = {},
-  retries: number = DEFAULT_RETRIES
+  retries: number = DEFAULT_RETRIES,
 ): Promise<string> {
-  let lastError: Error | null = null
+  let lastError: Error | null = null;
 
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const response = await fetch(url, {
         ...options,
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      })
+      });
 
       if (response.status >= 400 && response.status < 500) {
         throw new CelestrakFetchError(
           `Client error ${response.status}: ${response.statusText}`,
           response.status,
           attempt,
-          false
-        )
+          false,
+        );
       }
 
       if (response.status >= 500) {
@@ -108,29 +108,29 @@ export async function fetchTextWithRetry(
           `Server error ${response.status}: ${response.statusText}`,
           response.status,
           attempt,
-          true
-        )
+          true,
+        );
       }
 
-      return await response.text()
+      return await response.text();
     } catch (err) {
-      lastError = err instanceof Error ? err : new Error(String(err))
+      lastError = err instanceof Error ? err : new Error(String(err));
 
       if (err instanceof CelestrakFetchError && !err.isRetryable) {
-        throw err
+        throw err;
       }
 
       if (attempt < retries) {
-        const delay_ms = BASE_DELAY_MS * Math.pow(2, attempt - 1)
-        await new Promise(resolve => setTimeout(resolve, delay_ms))
+        const delay_ms = BASE_DELAY_MS * Math.pow(2, attempt - 1);
+        await new Promise((resolve) => setTimeout(resolve, delay_ms));
       }
     }
   }
 
   throw new CelestrakFetchError(
-    `All ${retries} retry attempts failed: ${lastError?.message ?? 'Unknown error'}`,
+    `All ${retries} retry attempts failed: ${lastError?.message ?? "Unknown error"}`,
     null,
     retries,
-    true
-  )
+    true,
+  );
 }

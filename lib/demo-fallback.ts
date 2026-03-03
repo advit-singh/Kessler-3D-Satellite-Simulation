@@ -7,32 +7,32 @@
  * snapshot ensures the visualization renders something meaningful.
  */
 
-import { readFile } from 'fs/promises'
-import { join } from 'path'
+import { readFile } from "fs/promises";
+import { join } from "path";
 
-import type { CatalogResponse } from '@/types'
+import type { CatalogResponse } from "@/types";
 
-const DEMO_PATH = join(process.cwd(), 'public', 'data', 'demo-catalog.json')
+const DEMO_PATH = join(process.cwd(), "public", "data", "demo-catalog.json");
 
 /**
  * Reads the bundled demo catalog from disk.
  * Returns a CatalogResponse with source: DEMO and demo: true.
  */
 export async function readDemoCatalog(): Promise<CatalogResponse> {
-  const raw = await readFile(DEMO_PATH, 'utf-8')
-  const objects = JSON.parse(raw) as CatalogResponse['objects']
+  const raw = await readFile(DEMO_PATH, "utf-8");
+  const objects = JSON.parse(raw) as CatalogResponse["objects"];
 
-  const now = new Date().toISOString()
+  const now = new Date().toISOString();
   return {
     metadata: {
       fetchedAt: now,
       servedAt: now,
       objectCount: objects.length,
-      source: 'DEMO',
+      source: "DEMO",
       ageSeconds: 0,
       stale: false,
       demo: true,
     },
     objects,
-  }
+  };
 }

@@ -7,11 +7,11 @@
  * and minimal subscription overhead.
  */
 
-import { create } from 'zustand'
+import { create } from "zustand";
 
-import { classifyOrbitalRegime } from '@/utils/orbital-math'
+import { classifyOrbitalRegime } from "@/utils/orbital-math";
 
-import type { FilterState, SatelliteRecord } from '@/types'
+import type { FilterState, SatelliteRecord } from "@/types";
 
 export const DEFAULT_FILTER_STATE: FilterState = {
   showPayloads: true,
@@ -30,51 +30,69 @@ export const DEFAULT_FILTER_STATE: FilterState = {
   showUnknownStatus: true,
   launchYearMin: 1957,
   launchYearMax: new Date().getFullYear(),
-}
+};
 
 /**
  * Evaluates whether a single satellite record passes all active filters.
  */
 export function objectPassesFilter(
   record: SatelliteRecord,
-  filter: FilterState
+  filter: FilterState,
 ): boolean {
   /* Object type check */
-  if (record.type === 'PAYLOAD' && !filter.showPayloads) return false
-  if (record.type === 'ROCKET_BODY' && !filter.showRocketBodies) return false
-  if (record.type === 'DEBRIS' && !filter.showDebris) return false
+  if (record.type === "PAYLOAD" && !filter.showPayloads) return false;
+  if (record.type === "ROCKET_BODY" && !filter.showRocketBodies) return false;
+  if (record.type === "DEBRIS" && !filter.showDebris) return false;
 
   /* Country check — empty means show all */
   if (filter.countries.size > 0 && !filter.countries.has(record.country)) {
-    return false
+    return false;
   }
 
   /* Altitude check — use propagated altitude or TLE-derived perigee as fallback */
-  const alt_km = record.propagatedState?.altitude_km ?? record.elements.perigee_km
+  const alt_km =
+    record.propagatedState?.altitude_km ?? record.elements.perigee_km;
   if (alt_km < filter.altitudeMin_km || alt_km > filter.altitudeMax_km) {
-    return false
+    return false;
   }
 
   /* Orbital regime check */
-  const regime = classifyOrbitalRegime(alt_km, record.elements.eccentricity)
-  if (regime === 'LEO' && !filter.showLEO) return false
-  if (regime === 'MEO' && !filter.showMEO) return false
-  if (regime === 'GEO' && !filter.showGEO) return false
-  if (regime === 'HEO' && !filter.showHEO) return false
+  const regime = classifyOrbitalRegime(alt_km, record.elements.eccentricity);
+  if (regime === "LEO" && !filter.showLEO) return false;
+  if (regime === "MEO" && !filter.showMEO) return false;
+  if (regime === "GEO" && !filter.showGEO) return false;
+  if (regime === "HEO" && !filter.showHEO) return false;
 
   /* Operational status check */
-  if (record.operationalStatus === 'OPERATIONAL' && !filter.showOperational) return false
-  if (record.operationalStatus === 'NON-OPERATIONAL' && !filter.showNonOperational) return false
-  if (record.operationalStatus === 'PARTIALLY_OPERATIONAL' && !filter.showPartiallyOperational) return false
-  if (record.operationalStatus === 'STANDBY' && !filter.showPartiallyOperational) return false
-  if (record.operationalStatus === 'UNKNOWN' && !filter.showUnknownStatus) return false
+  if (record.operationalStatus === "OPERATIONAL" && !filter.showOperational)
+    return false;
+  if (
+    record.operationalStatus === "NON-OPERATIONAL" &&
+    !filter.showNonOperational
+  )
+    return false;
+  if (
+    record.operationalStatus === "PARTIALLY_OPERATIONAL" &&
+    !filter.showPartiallyOperational
+  )
+    return false;
+  if (
+    record.operationalStatus === "STANDBY" &&
+    !filter.showPartiallyOperational
+  )
+    return false;
+  if (record.operationalStatus === "UNKNOWN" && !filter.showUnknownStatus)
+    return false;
 
   /* Launch year check */
-  if (record.launchYear < filter.launchYearMin || record.launchYear > filter.launchYearMax) {
-    return false
+  if (
+    record.launchYear < filter.launchYearMin ||
+    record.launchYear > filter.launchYearMax
+  ) {
+    return false;
   }
 
-  return true
+  return true;
 }
 
 /**
@@ -83,66 +101,66 @@ export function objectPassesFilter(
  */
 export function applyFilters(
   catalog: SatelliteRecord[],
-  filter: FilterState
+  filter: FilterState,
 ): number {
-  let visibleCount = 0
+  let visibleCount = 0;
   for (const record of catalog) {
-    record.isVisible = objectPassesFilter(record, filter)
-    if (record.isVisible) visibleCount++
+    record.isVisible = objectPassesFilter(record, filter);
+    if (record.isVisible) visibleCount++;
   }
-  return visibleCount
+  return visibleCount;
 }
 
 /* ─────────────────────────────────────────────────────────────────── */
 
 type FilterActions = {
-  setFilter: (partial: Partial<FilterState>) => void
-  addCountry: (country: string) => void
-  removeCountry: (country: string) => void
-  clearCountries: () => void
-  setAltitudeRange: (min_km: number, max_km: number) => void
-  setLaunchYearRange: (min: number, max: number) => void
-  resetAll: () => void
-}
+  setFilter: (partial: Partial<FilterState>) => void;
+  addCountry: (country: string) => void;
+  removeCountry: (country: string) => void;
+  clearCountries: () => void;
+  setAltitudeRange: (min_km: number, max_km: number) => void;
+  setLaunchYearRange: (min: number, max: number) => void;
+  resetAll: () => void;
+};
 
-export type FilterStore = FilterState & FilterActions
+export type FilterStore = FilterState & FilterActions;
 
 export const useFilterStore = create<FilterStore>((set) => ({
   ...DEFAULT_FILTER_STATE,
 
   setFilter: (partial: Partial<FilterState>) => {
-    set((state) => ({ ...state, ...partial }))
+    set((state) => ({ ...state, ...partial }));
   },
 
   addCountry: (country: string) => {
     set((state) => {
-      const next = new Set(state.countries)
-      next.add(country)
-      return { countries: next }
-    })
+      const next = new Set(state.countries);
+      next.add(country);
+      return { countries: next };
+    });
   },
 
   removeCountry: (country: string) => {
     set((state) => {
-      const next = new Set(state.countries)
-      next.delete(country)
-      return { countries: next }
-    })
+      const next = new Set(state.countries);
+      next.delete(country);
+      return { countries: next };
+    });
   },
 
   clearCountries: () => {
-    set({ countries: new Set() })
+    set({ countries: new Set() });
   },
 
   setAltitudeRange: (min_km: number, max_km: number) => {
-    set({ altitudeMin_km: min_km, altitudeMax_km: max_km })
+    set({ altitudeMin_km: min_km, altitudeMax_km: max_km });
   },
 
   setLaunchYearRange: (min: number, max: number) => {
-    set({ launchYearMin: min, launchYearMax: max })
+    set({ launchYearMin: min, launchYearMax: max });
   },
 
   resetAll: () => {
-    set({ ...DEFAULT_FILTER_STATE })
+    set({ ...DEFAULT_FILTER_STATE });
   },
-}))
+}));

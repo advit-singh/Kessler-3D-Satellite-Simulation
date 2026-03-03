@@ -11,14 +11,14 @@
  * WHY this format: Technical readout aesthetic, monospace-friendly.
  */
 export function formatEpoch(epochMs: number): string {
-  const d = new Date(epochMs)
-  const year = d.getUTCFullYear()
-  const month = String(d.getUTCMonth() + 1).padStart(2, '0')
-  const day = String(d.getUTCDate()).padStart(2, '0')
-  const hours = String(d.getUTCHours()).padStart(2, '0')
-  const minutes = String(d.getUTCMinutes()).padStart(2, '0')
-  const seconds = String(d.getUTCSeconds()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds} UTC`
+  const d = new Date(epochMs);
+  const year = d.getUTCFullYear();
+  const month = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  const hours = String(d.getUTCHours()).padStart(2, "0");
+  const minutes = String(d.getUTCMinutes()).padStart(2, "0");
+  const seconds = String(d.getUTCSeconds()).padStart(2, "0");
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds} UTC`;
 }
 
 /**
@@ -26,39 +26,39 @@ export function formatEpoch(epochMs: number): string {
  * WHY uppercase: Matches the space-console ALL-CAPS label aesthetic.
  */
 export function formatDataAge(date: Date): string {
-  const deltaMs = Date.now() - date.getTime()
-  const deltaSec = Math.floor(deltaMs / 1000)
+  const deltaMs = Date.now() - date.getTime();
+  const deltaSec = Math.floor(deltaMs / 1000);
 
   if (deltaSec < 60) {
-    return `${deltaSec} SECONDS AGO`
+    return `${deltaSec} SECONDS AGO`;
   }
 
-  const deltaMin = Math.floor(deltaSec / 60)
+  const deltaMin = Math.floor(deltaSec / 60);
   if (deltaMin < 60) {
-    return `${deltaMin} MINUTE${deltaMin === 1 ? '' : 'S'} AGO`
+    return `${deltaMin} MINUTE${deltaMin === 1 ? "" : "S"} AGO`;
   }
 
-  const deltaHr = Math.floor(deltaMin / 60)
+  const deltaHr = Math.floor(deltaMin / 60);
   if (deltaHr < 24) {
-    return `${deltaHr} HOUR${deltaHr === 1 ? '' : 'S'} AGO`
+    return `${deltaHr} HOUR${deltaHr === 1 ? "" : "S"} AGO`;
   }
 
-  const deltaDays = Math.floor(deltaHr / 24)
-  return `${deltaDays} DAY${deltaDays === 1 ? '' : 'S'} AGO`
+  const deltaDays = Math.floor(deltaHr / 24);
+  return `${deltaDays} DAY${deltaDays === 1 ? "" : "S"} AGO`;
 }
 
 /**
  * Formats altitude as "XXX.X km".
  */
 export function formatAltitude(altitude_km: number): string {
-  return `${altitude_km.toFixed(1)} km`
+  return `${altitude_km.toFixed(1)} km`;
 }
 
 /**
  * Formats velocity as "X.XX km/s".
  */
 export function formatVelocity(speed_km_s: number): string {
-  return `${speed_km_s.toFixed(2)} km/s`
+  return `${speed_km_s.toFixed(2)} km/s`;
 }
 
 /**
@@ -66,19 +66,19 @@ export function formatVelocity(speed_km_s: number): string {
  * WHY plus prefix: Convention for time-to-event in conjunction displays.
  */
 export function formatDuration(totalSeconds: number): string {
-  const isNegative = totalSeconds < 0
-  const absSec = Math.abs(totalSeconds)
-  const prefix = isNegative ? '-' : '+'
+  const isNegative = totalSeconds < 0;
+  const absSec = Math.abs(totalSeconds);
+  const prefix = isNegative ? "-" : "+";
 
-  const hours = Math.floor(absSec / 3600)
-  const minutes = Math.floor((absSec % 3600) / 60)
+  const hours = Math.floor(absSec / 3600);
+  const minutes = Math.floor((absSec % 3600) / 60);
 
   if (hours > 0) {
-    return `${prefix}${hours}h ${String(minutes).padStart(2, '0')}m`
+    return `${prefix}${hours}h ${String(minutes).padStart(2, "0")}m`;
   }
 
-  const seconds = Math.floor(absSec % 60)
-  return `${prefix}${minutes}m ${String(seconds).padStart(2, '0')}s`
+  const seconds = Math.floor(absSec % 60);
+  return `${prefix}${minutes}m ${String(seconds).padStart(2, "0")}s`;
 }
 
 /**
@@ -86,55 +86,59 @@ export function formatDuration(totalSeconds: number): string {
  */
 export function formatDistance(distance_km: number): string {
   if (distance_km < 1) {
-    return `${(distance_km * 1000).toFixed(0)} m`
+    return `${(distance_km * 1000).toFixed(0)} m`;
   }
-  return `${distance_km.toFixed(2)} km`
+  return `${distance_km.toFixed(2)} km`;
 }
 
 /**
  * Formats inclination in degrees for orbital element display.
  */
 export function formatDegrees(degrees: number): string {
-  return `${degrees.toFixed(4)}°`
+  return `${degrees.toFixed(4)}°`;
 }
 
 /**
  * Formats eccentricity (dimensionless).
  */
 export function formatEccentricity(eccentricity: number): string {
-  return eccentricity.toFixed(7)
+  return eccentricity.toFixed(7);
 }
 
 /**
  * Formats orbital period in minutes.
  */
 export function formatPeriod(period_min: number): string {
-  return `${period_min.toFixed(1)} min`
+  return `${period_min.toFixed(1)} min`;
 }
 
 /**
  * Formats latitude/longitude for display.
  */
 export function formatCoordinate(degrees: number, isLatitude: boolean): string {
-  const abs = Math.abs(degrees)
+  const abs = Math.abs(degrees);
   const dir = isLatitude
-    ? (degrees >= 0 ? 'N' : 'S')
-    : (degrees >= 0 ? 'E' : 'W')
-  return `${abs.toFixed(2)}° ${dir}`
+    ? degrees >= 0
+      ? "N"
+      : "S"
+    : degrees >= 0
+      ? "E"
+      : "W";
+  return `${abs.toFixed(2)}° ${dir}`;
 }
 
 /**
  * Formats object count with thousands separator.
  */
 export function formatObjectCount(count: number): string {
-  return count.toLocaleString('en-US')
+  return count.toLocaleString("en-US");
 }
 
 /**
  * Formats speed multiplier for timeline display.
  */
 export function formatSpeedMultiplier(speed: number): string {
-  if (speed === 0) return 'PAUSED'
-  if (speed < 0) return `${speed.toLocaleString('en-US')}×`
-  return `${speed.toLocaleString('en-US')}×`
+  if (speed === 0) return "PAUSED";
+  if (speed < 0) return `${speed.toLocaleString("en-US")}×`;
+  return `${speed.toLocaleString("en-US")}×`;
 }

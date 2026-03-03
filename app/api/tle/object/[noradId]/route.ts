@@ -6,20 +6,20 @@
  * Does NOT trigger upstream fetch — only serves from cache or demo.
  */
 
-import { randomUUID } from 'crypto'
-import { NextResponse } from 'next/server'
+import { randomUUID } from "crypto";
+import { NextResponse } from "next/server";
 
-import { readDemoCatalog } from '@/lib/demo-fallback'
-import { getCatalog } from '@/lib/redis-cache'
+import { readDemoCatalog } from "@/lib/demo-fallback";
+import { getCatalog } from "@/lib/redis-cache";
 
-import type { ApiError, SingleObjectResponse } from '@/types'
+import type { ApiError, SingleObjectResponse } from "@/types";
 
 function errorResponse(
   code: string,
   message: string,
   status: number,
   isRetryable: boolean,
-  requestId: string
+  requestId: string,
 ): NextResponse<ApiError> {
   return NextResponse.json(
     {
@@ -33,38 +33,38 @@ function errorResponse(
     {
       status,
       headers: {
-        'X-Request-Id': requestId,
-        'Content-Type': 'application/json',
+        "X-Request-Id": requestId,
+        "Content-Type": "application/json",
       },
-    }
-  )
+    },
+  );
 }
 
 export async function GET(
   _request: Request,
-  { params }: { params: { noradId: string } }
+  { params }: { params: { noradId: string } },
 ): Promise<NextResponse> {
-  const requestId = randomUUID()
+  const requestId = randomUUID();
 
   try {
     /* Validate noradId as positive integer */
-    const noradIdRaw = params.noradId
-    const noradId = Number(noradIdRaw)
+    const noradIdRaw = params.noradId;
+    const noradId = Number(noradIdRaw);
 
     if (!Number.isInteger(noradId) || noradId <= 0) {
       return errorResponse(
-        'INVALID_PARAMETER',
+        "INVALID_PARAMETER",
         `Invalid NORAD ID: "${noradIdRaw}". Must be a positive integer.`,
         400,
         false,
-        requestId
-      )
+        requestId,
+      );
     }
 
     /* Search cached catalog first */
-    const catalog = await getCatalog('all')
+    const catalog = await getCatalog("all");
     if (catalog) {
-      const found = catalog.objects.find((obj) => obj.noradId === noradId)
+      const found = catalog.objects.find((obj) => obj.noradId === noradId);
       if (found) {
         const response: SingleObjectResponse = {
           object: found,
@@ -73,62 +73,64 @@ export async function GET(
             source: catalog.metadata.source,
             ageSeconds: catalog.metadata.ageSeconds,
           },
-        }
+        };
         return NextResponse.json(response, {
           headers: {
-            'X-Request-Id': requestId,
-            'X-Data-Source': catalog.metadata.source,
-            'Content-Type': 'application/json',
+            "X-Request-Id": requestId,
+            "X-Data-Source": catalog.metadata.source,
+            "Content-Type": "application/json",
           },
-        })
+        });
       }
     }
 
     /* Search demo catalog as fallback */
     try {
-      const demoCatalog = await readDemoCatalog()
-      const found = demoCatalog.objects.find((obj) => obj.noradId === noradId)
+      const demoCatalog = await readDemoCatalog();
+      const found = demoCatalog.objects.find((obj) => obj.noradId === noradId);
       if (found) {
         const response: SingleObjectResponse = {
           object: found,
           metadata: {
             fetchedAt: demoCatalog.metadata.fetchedAt,
-            source: 'DEMO',
+            source: "DEMO",
             ageSeconds: 0,
           },
-        }
+        };
         return NextResponse.json(response, {
           headers: {
-            'X-Request-Id': requestId,
-            'X-Data-Source': 'DEMO',
-            'Content-Type': 'application/json',
+            "X-Request-Id": requestId,
+            "X-Data-Source": "DEMO",
+            "Content-Type": "application/json",
           },
-        })
+        });
       }
     } catch {
       /* Demo catalog not available — object simply not found */
     }
 
     return errorResponse(
-      'OBJECT_NOT_FOUND',
+      "OBJECT_NOT_FOUND",
       `No object found with NORAD ID ${noradId}.`,
       404,
       false,
-      requestId
-    )
+      requestId,
+    );
   } catch (err) {
-    console.error(JSON.stringify({
-      level: 'error',
-      event: 'OBJECT_ROUTE_ERROR',
-      timestamp: new Date().toISOString(),
-      metadata: { error: String(err) },
-    }))
+    console.error(
+      JSON.stringify({
+        level: "error",
+        event: "OBJECT_ROUTE_ERROR",
+        timestamp: new Date().toISOString(),
+        metadata: { error: String(err) },
+      }),
+    );
     return errorResponse(
-      'INTERNAL_ERROR',
-      'An unexpected error occurred.',
+      "INTERNAL_ERROR",
+      "An unexpected error occurred.",
       500,
       true,
-      requestId
-    )
+      requestId,
+    );
   }
 }

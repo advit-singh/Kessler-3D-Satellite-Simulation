@@ -9,11 +9,11 @@
  * metadata (count, selection, flags) that React needs.
  */
 
-import * as satellite from 'satellite.js'
-import { create } from 'zustand'
+import * as satellite from "satellite.js";
+import { create } from "zustand";
 
-import { deriveOrbitalElements } from '@/utils/orbital-math'
-import { applyFilters, DEFAULT_FILTER_STATE } from '@/store/filter'
+import { deriveOrbitalElements } from "@/utils/orbital-math";
+import { applyFilters, DEFAULT_FILTER_STATE } from "@/store/filter";
 
 import type {
   CatalogMetadata,
@@ -22,105 +22,118 @@ import type {
   SatelliteRecord,
   SceneObjectIndex,
   TLEObject,
-} from '@/types'
+} from "@/types";
 
 /* ═══════════════════════════════════════════════════════════════════
    Module-level storage (outside Zustand for performance)
    ═══════════════════════════════════════════════════════════════════ */
 
 /** Full catalog of satellite records. Indexed by array position. */
-let catalog: SatelliteRecord[] = []
+let catalog: SatelliteRecord[] = [];
 
 /** O(1) lookup by NORAD ID. */
-let catalogIndex: Map<number, SatelliteRecord> = new Map()
+let catalogIndex: Map<number, SatelliteRecord> = new Map();
 
 /** Maps NORAD IDs ↔ InstancedMesh indices. */
 let sceneIndex: SceneObjectIndex = {
   noradToInstance: new Map(),
   instanceToNorad: { active: [], rocketBody: [], debris: [] },
-}
+};
 
 /* ═══════════════════════════════════════════════════════════════════
    Public accessors for module-level data
    ═══════════════════════════════════════════════════════════════════ */
 
 export function getCatalog(): SatelliteRecord[] {
-  return catalog
+  return catalog;
 }
 
 export function getCatalogIndex(): Map<number, SatelliteRecord> {
-  return catalogIndex
+  return catalogIndex;
 }
 
 export function getSceneIndex(): SceneObjectIndex {
-  return sceneIndex
+  return sceneIndex;
 }
 
-export function getRecordByNoradId(noradId: number): SatelliteRecord | undefined {
-  return catalogIndex.get(noradId)
+export function getRecordByNoradId(
+  noradId: number,
+): SatelliteRecord | undefined {
+  return catalogIndex.get(noradId);
 }
 
 /* ═══════════════════════════════════════════════════════════════════
    Internal helpers
    ═══════════════════════════════════════════════════════════════════ */
 
-const TLE_STALE_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000
+const TLE_STALE_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000;
 
-function determineMeshType(type: TLEObject['type']): MeshType {
+function determineMeshType(type: TLEObject["type"]): MeshType {
   switch (type) {
-    case 'PAYLOAD': return 'active'
-    case 'ROCKET_BODY': return 'rocketBody'
-    case 'DEBRIS': return 'debris'
-    case 'UNKNOWN': return 'debris'
-    default: return 'debris'
+    case "PAYLOAD":
+      return "active";
+    case "ROCKET_BODY":
+      return "rocketBody";
+    case "DEBRIS":
+      return "debris";
+    case "UNKNOWN":
+      return "debris";
+    default:
+      return "debris";
   }
 }
 
 function parseTleEpoch(tle1: string): Date {
-  const epochYr = parseInt(tle1.substring(18, 20), 10)
-  const epochDay = parseFloat(tle1.substring(20, 32))
-  const fullYear = epochYr >= 57 ? 1900 + epochYr : 2000 + epochYr
-  const jan1 = new Date(Date.UTC(fullYear, 0, 1))
-  return new Date(jan1.getTime() + (epochDay - 1) * 86_400_000)
+  const epochYr = parseInt(tle1.substring(18, 20), 10);
+  const epochDay = parseFloat(tle1.substring(20, 32));
+  const fullYear = epochYr >= 57 ? 1900 + epochYr : 2000 + epochYr;
+  const jan1 = new Date(Date.UTC(fullYear, 0, 1));
+  return new Date(jan1.getTime() + (epochDay - 1) * 86_400_000);
 }
 
 /**
  * Builds the SceneObjectIndex from a sorted catalog.
  */
 function buildSceneObjectIndex(records: SatelliteRecord[]): SceneObjectIndex {
-  const noradToInstance = new Map<number, { meshType: MeshType; instanceIndex: number }>()
-  const instanceToNorad: SceneObjectIndex['instanceToNorad'] = {
+  const noradToInstance = new Map<
+    number,
+    { meshType: MeshType; instanceIndex: number }
+  >();
+  const instanceToNorad: SceneObjectIndex["instanceToNorad"] = {
     active: [],
     rocketBody: [],
     debris: [],
-  }
+  };
 
-  let activeIdx = 0
-  let rocketIdx = 0
-  let debrisIdx = 0
+  let activeIdx = 0;
+  let rocketIdx = 0;
+  let debrisIdx = 0;
 
   for (const record of records) {
-    let instanceIndex: number
+    let instanceIndex: number;
     switch (record.meshType) {
-      case 'active':
-        instanceIndex = activeIdx++
-        break
-      case 'rocketBody':
-        instanceIndex = rocketIdx++
-        break
-      case 'debris':
-        instanceIndex = debrisIdx++
-        break
+      case "active":
+        instanceIndex = activeIdx++;
+        break;
+      case "rocketBody":
+        instanceIndex = rocketIdx++;
+        break;
+      case "debris":
+        instanceIndex = debrisIdx++;
+        break;
       default:
-        instanceIndex = debrisIdx++
+        instanceIndex = debrisIdx++;
     }
 
-    record.instanceIndex = instanceIndex
-    noradToInstance.set(record.noradId, { meshType: record.meshType, instanceIndex })
-    instanceToNorad[record.meshType][instanceIndex] = record.noradId
+    record.instanceIndex = instanceIndex;
+    noradToInstance.set(record.noradId, {
+      meshType: record.meshType,
+      instanceIndex,
+    });
+    instanceToNorad[record.meshType][instanceIndex] = record.noradId;
   }
 
-  return { noradToInstance, instanceToNorad }
+  return { noradToInstance, instanceToNorad };
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -129,46 +142,46 @@ function buildSceneObjectIndex(records: SatelliteRecord[]): SceneObjectIndex {
 
 type CatalogStoreState = {
   /** Total object count in the loaded catalog. */
-  objectCount: number
+  objectCount: number;
   /** Number of currently visible objects after filtering. */
-  visibleCount: number
+  visibleCount: number;
   /** Catalog provenance metadata. */
-  metadata: CatalogMetadata | null
+  metadata: CatalogMetadata | null;
   /** NORAD ID of the currently selected object, or null. */
-  selectedNoradId: number | null
+  selectedNoradId: number | null;
   /** Whether the catalog is currently loading. */
-  isLoading: boolean
+  isLoading: boolean;
   /** Whether the catalog has been loaded at least once. */
-  isLoaded: boolean
-}
+  isLoaded: boolean;
+};
 
 type CatalogActions = {
   /**
    * Ingests a CatalogResponse from the API and builds all in-memory
    * data structures (SatelliteRecords, SceneObjectIndex, catalogIndex).
    */
-  loadCatalog: (response: CatalogResponse) => void
+  loadCatalog: (response: CatalogResponse) => void;
 
   /**
    * Updates the propagated positions for all objects from the worker's
    * Float32Array result. Called every propagation cycle.
    */
-  updatePositions: (positions: Float32Array, epochMs: number) => void
+  updatePositions: (positions: Float32Array, epochMs: number) => void;
 
   /** Selects an object by NORAD ID. */
-  selectObject: (noradId: number) => void
+  selectObject: (noradId: number) => void;
 
   /** Deselects the currently selected object. */
-  deselectObject: () => void
+  deselectObject: () => void;
 
   /** Re-applies filters and updates visible count. */
-  reapplyFilters: () => void
+  reapplyFilters: () => void;
 
   /** Sets loading state. */
-  setLoading: (isLoading: boolean) => void
-}
+  setLoading: (isLoading: boolean) => void;
+};
 
-export type CatalogStore = CatalogStoreState & CatalogActions
+export type CatalogStore = CatalogStoreState & CatalogActions;
 
 export const useCatalogStore = create<CatalogStore>((set) => ({
   objectCount: 0,
@@ -179,16 +192,16 @@ export const useCatalogStore = create<CatalogStore>((set) => ({
   isLoaded: false,
 
   loadCatalog: (response: CatalogResponse) => {
-    const now = Date.now()
-    const records: SatelliteRecord[] = []
+    const now = Date.now();
+    const records: SatelliteRecord[] = [];
 
     for (const obj of response.objects) {
       try {
-        const satrec = satellite.twoline2satrec(obj.tle1, obj.tle2)
-        const tleEpoch = parseTleEpoch(obj.tle1)
-        const elements = deriveOrbitalElements(obj.tle2, tleEpoch)
-        const meshType = determineMeshType(obj.type)
-        const isTLEStale = (now - tleEpoch.getTime()) > TLE_STALE_THRESHOLD_MS
+        const satrec = satellite.twoline2satrec(obj.tle1, obj.tle2);
+        const tleEpoch = parseTleEpoch(obj.tle1);
+        const elements = deriveOrbitalElements(obj.tle2, tleEpoch);
+        const meshType = determineMeshType(obj.type);
+        const isTLEStale = now - tleEpoch.getTime() > TLE_STALE_THRESHOLD_MS;
 
         records.push({
           noradId: obj.noradId,
@@ -210,25 +223,31 @@ export const useCatalogStore = create<CatalogStore>((set) => ({
           isVisible: true,
           isSelected: false,
           conjunctionSeverity: null,
-        })
+        });
       } catch (err) {
         /* Skip objects that fail satrec parsing — logged for diagnostics */
-        console.warn(JSON.stringify({
-          level: 'warn',
-          event: 'SATREC_PARSE_FAILED',
-          timestamp: new Date().toISOString(),
-          metadata: { noradId: obj.noradId, name: obj.name, error: String(err) },
-        }))
+        console.warn(
+          JSON.stringify({
+            level: "warn",
+            event: "SATREC_PARSE_FAILED",
+            timestamp: new Date().toISOString(),
+            metadata: {
+              noradId: obj.noradId,
+              name: obj.name,
+              error: String(err),
+            },
+          }),
+        );
       }
     }
 
     /* Build index structures */
-    catalog = records
-    catalogIndex = new Map(records.map((r) => [r.noradId, r]))
-    sceneIndex = buildSceneObjectIndex(records)
+    catalog = records;
+    catalogIndex = new Map(records.map((r) => [r.noradId, r]));
+    sceneIndex = buildSceneObjectIndex(records);
 
     /* Apply default filters */
-    const visibleCount = applyFilters(records, DEFAULT_FILTER_STATE)
+    const visibleCount = applyFilters(records, DEFAULT_FILTER_STATE);
 
     const meta: CatalogMetadata = {
       fetchedAt: new Date(response.metadata.fetchedAt),
@@ -238,7 +257,7 @@ export const useCatalogStore = create<CatalogStore>((set) => ({
       ageSeconds: response.metadata.ageSeconds,
       isStale: response.metadata.stale,
       isDemo: response.metadata.demo,
-    }
+    };
 
     set({
       objectCount: records.length,
@@ -246,7 +265,7 @@ export const useCatalogStore = create<CatalogStore>((set) => ({
       metadata: meta,
       isLoading: false,
       isLoaded: true,
-    })
+    });
   },
 
   updatePositions: (_positions: Float32Array, _epochMs: number) => {
@@ -261,33 +280,40 @@ export const useCatalogStore = create<CatalogStore>((set) => ({
      * directly. Here we just update the metadata on SatelliteRecords
      * for the info panel and filter logic.
      */
-    const posArray = _positions
-    const epochMs = _epochMs
+    const posArray = _positions;
+    const epochMs = _epochMs;
 
     for (let i = 0; i < catalog.length; i++) {
-      const record = catalog[i]
-      if (!record) continue
+      const record = catalog[i];
+      if (!record) continue;
 
-      const xIdx = i * 3
-      const yIdx = i * 3 + 1
-      const zIdx = i * 3 + 2
-      const x = posArray[xIdx]
-      const y = posArray[yIdx]
-      const z = posArray[zIdx]
+      const xIdx = i * 3;
+      const yIdx = i * 3 + 1;
+      const zIdx = i * 3 + 2;
+      const x = posArray[xIdx];
+      const y = posArray[yIdx];
+      const z = posArray[zIdx];
 
       /* NaN indicates decayed or failed propagation */
-      if (x === undefined || y === undefined || z === undefined ||
-          Number.isNaN(x) || Number.isNaN(y) || Number.isNaN(z)) {
-        record.isDecayed = true
-        continue
+      if (
+        x === undefined ||
+        y === undefined ||
+        z === undefined ||
+        Number.isNaN(x) ||
+        Number.isNaN(y) ||
+        Number.isNaN(z)
+      ) {
+        record.isDecayed = true;
+        continue;
       }
 
       /* EARTH_RADIUS_KM = 6371, scene scale: 1 unit = 6371 km */
-      const EARTH_RADIUS_KM = 6371
-      const eciX = x * EARTH_RADIUS_KM
-      const eciY = y * EARTH_RADIUS_KM
-      const eciZ = z * EARTH_RADIUS_KM
-      const alt_km = Math.sqrt(eciX * eciX + eciY * eciY + eciZ * eciZ) - EARTH_RADIUS_KM
+      const EARTH_RADIUS_KM = 6371;
+      const eciX = x * EARTH_RADIUS_KM;
+      const eciY = y * EARTH_RADIUS_KM;
+      const eciZ = z * EARTH_RADIUS_KM;
+      const alt_km =
+        Math.sqrt(eciX * eciX + eciY * eciY + eciZ * eciZ) - EARTH_RADIUS_KM;
 
       record.propagatedState = {
         epochMs,
@@ -298,36 +324,36 @@ export const useCatalogStore = create<CatalogStore>((set) => ({
         speed_km_s: 0,
         latitude_deg: 0,
         longitude_deg: 0,
-      }
-      record.isDecayed = false
+      };
+      record.isDecayed = false;
     }
   },
 
   selectObject: (noradId: number) => {
     /* Deselect previous */
-    const prev = catalog.find((r) => r.isSelected)
-    if (prev) prev.isSelected = false
+    const prev = catalog.find((r) => r.isSelected);
+    if (prev) prev.isSelected = false;
 
     /* Select new */
-    const record = catalogIndex.get(noradId)
-    if (record) record.isSelected = true
+    const record = catalogIndex.get(noradId);
+    if (record) record.isSelected = true;
 
-    set({ selectedNoradId: noradId })
+    set({ selectedNoradId: noradId });
   },
 
   deselectObject: () => {
-    const prev = catalog.find((r) => r.isSelected)
-    if (prev) prev.isSelected = false
-    set({ selectedNoradId: null })
+    const prev = catalog.find((r) => r.isSelected);
+    if (prev) prev.isSelected = false;
+    set({ selectedNoradId: null });
   },
 
   reapplyFilters: () => {
-    const filterState = DEFAULT_FILTER_STATE
-    const visibleCount = applyFilters(catalog, filterState)
-    set({ visibleCount })
+    const filterState = DEFAULT_FILTER_STATE;
+    const visibleCount = applyFilters(catalog, filterState);
+    set({ visibleCount });
   },
 
   setLoading: (isLoading: boolean) => {
-    set({ isLoading })
+    set({ isLoading });
   },
-}))
+}));
