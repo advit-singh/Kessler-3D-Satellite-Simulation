@@ -1,0 +1,42 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Vercel (production)
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod'
+          working-directory: ./
+
+      - name: Verify deployment health
+        run: |
+          sleep 15
+          STATUS=$(curl -s https://kessler.app/api/health | jq -r '.status')
+          if [ "$STATUS" = "unhealthy" ]; then
+            echo "Health check failed: $STATUS"
+            exit 1
+          fi
+          echo "Deployment healthy: $STATUS"
+
+      - name: Create Sentry release
+        uses: getsentry/action-release@v1
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: kessler
+          SENTRY_PROJECT: kessler-web
+        with:
+          environment: production
+          version: ${{ github.sha }}
