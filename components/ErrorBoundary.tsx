@@ -75,7 +75,7 @@ export class ErrorBoundary extends React.Component<
         if (next <= 0) {
           this.clearCountdown()
           window.location.reload()
-          return prev
+          return { countdownSeconds: 0 }
         }
         return { countdownSeconds: next }
       })

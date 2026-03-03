@@ -58,14 +58,14 @@ function buildLineGeometry(events: ConjunctionEvent[]): THREE.BufferGeometry {
     if (!ev) continue;
 
     const posA = eciToScene(
-      ev.objectA.position_km.x,
-      ev.objectA.position_km.y,
-      ev.objectA.position_km.z,
+      ev.positionA[0],
+      ev.positionA[1],
+      ev.positionA[2],
     );
     const posB = eciToScene(
-      ev.objectB.position_km.x,
-      ev.objectB.position_km.y,
-      ev.objectB.position_km.z,
+      ev.positionB[0],
+      ev.positionB[1],
+      ev.positionB[2],
     );
 
     const offset = i * 6;

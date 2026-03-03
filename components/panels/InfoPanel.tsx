@@ -70,6 +70,7 @@ export function InfoPanel(): React.JSX.Element | null {
       }, 280)
       return () => clearTimeout(timer)
     }
+    return undefined
   }, [selectedNoradId])
 
   /* Update propagated state each frame */
@@ -164,7 +165,7 @@ export function InfoPanel(): React.JSX.Element | null {
           />
           <MonoValue
             label="ORBITAL PERIOD"
-            value={formatPeriod(record.elements.period_min)}
+            value={formatPeriod(record.elements.orbitalPeriod_min)}
             unit="min"
           />
           <MonoValue

@@ -71,7 +71,7 @@ export function computeDensityBands(
 
     const bandIndex = Math.floor((alt - MIN_ALTITUDE_KM) / BAND_WIDTH_KM);
     if (bandIndex >= 0 && bandIndex < bandCount) {
-      counts[bandIndex]++;
+      counts[bandIndex] = (counts[bandIndex] ?? 0) + 1;
     }
   }
 

@@ -30,7 +30,9 @@ export function LayerPanel(): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false)
   const [layers, setLayers] = useState<LayerState>(DEFAULT_LAYERS)
 
-  const filter = useFilterStore((s) => s.filter)
+  const showPayloads = useFilterStore((s) => s.showPayloads)
+  const showRocketBodies = useFilterStore((s) => s.showRocketBodies)
+  const showDebris = useFilterStore((s) => s.showDebris)
   const setFilter = useFilterStore((s) => s.setFilter)
   const visibleCount = useCatalogStore((s) => s.visibleCount)
   const reapplyFilters = useCatalogStore((s) => s.reapplyFilters)
@@ -51,11 +53,11 @@ export function LayerPanel(): React.JSX.Element {
 
   const toggleObjectType = useCallback(
     (key: 'showPayloads' | 'showRocketBodies' | 'showDebris') => {
-      setFilter({ [key]: !filter[key] })
+      setFilter({ [key]: !useFilterStore.getState()[key] })
       /* Defer reapply to next tick so store updates first */
       setTimeout(() => reapplyFilters(), 0)
     },
-    [filter, setFilter, reapplyFilters]
+    [setFilter, reapplyFilters]
   )
 
   const toggleLayer = useCallback(
@@ -91,7 +93,7 @@ export function LayerPanel(): React.JSX.Element {
             <label className="layer-panel__toggle">
               <input
                 type="checkbox"
-                checked={filter.showPayloads}
+                checked={showPayloads}
                 onChange={() => toggleObjectType('showPayloads')}
                 className="layer-panel__checkbox"
               />
@@ -102,7 +104,7 @@ export function LayerPanel(): React.JSX.Element {
             <label className="layer-panel__toggle">
               <input
                 type="checkbox"
-                checked={filter.showRocketBodies}
+                checked={showRocketBodies}
                 onChange={() => toggleObjectType('showRocketBodies')}
                 className="layer-panel__checkbox"
               />
@@ -113,7 +115,7 @@ export function LayerPanel(): React.JSX.Element {
             <label className="layer-panel__toggle">
               <input
                 type="checkbox"
-                checked={filter.showDebris}
+                checked={showDebris}
                 onChange={() => toggleObjectType('showDebris')}
                 className="layer-panel__checkbox"
               />

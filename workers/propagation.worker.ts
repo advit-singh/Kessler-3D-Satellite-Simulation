@@ -27,7 +27,7 @@ const EARTH_RADIUS_KM = 6371;
  */
 function handlePropagateBatch(
   request: PropagationWorkerRequest,
-): PropagationWorkerResponse {
+): Extract<PropagationWorkerResponse, { type: "POSITIONS" }> {
   const { tles, epochMs } = request;
   const date = new Date(epochMs);
   const count = tles.length;

@@ -8,7 +8,7 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: IS_CI,
   retries: IS_CI ? 2 : 0,
-  workers: IS_CI ? 1 : undefined,
+  ...(IS_CI ? { workers: 1 as number } : {}),
   reporter: IS_CI ? 'html' : 'list',
   use: {
     baseURL: 'http://localhost:3000',

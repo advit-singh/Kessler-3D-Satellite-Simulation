@@ -50,9 +50,9 @@ export function LoadingScreen(): React.JSX.Element | null {
 
   /* Expose the callback globally for SceneManager */
   useEffect(() => {
-    (window as Record<string, unknown>).__kesslerLoadingComplete = handleFirstFrame
+    (window as unknown as Record<string, unknown>).__kesslerLoadingComplete = handleFirstFrame
     return () => {
-      delete (window as Record<string, unknown>).__kesslerLoadingComplete
+      delete (window as unknown as Record<string, unknown>).__kesslerLoadingComplete
     }
   }, [handleFirstFrame])
 
@@ -65,6 +65,7 @@ export function LoadingScreen(): React.JSX.Element | null {
       }, 2000)
       return () => clearTimeout(timer)
     }
+    return undefined
   }, [isLoaded, isFadingOut])
 
   if (!isVisible) return null

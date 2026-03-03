@@ -214,8 +214,8 @@ function findCandidatePairs(
     }
 
     /* Generate pairs from co-located objects */
-    for (const [, indices] of grid) {
-      if (indices.length < 2) continue;
+    grid.forEach((indices) => {
+      if (indices.length < 2) return;
       for (let a = 0; a < indices.length; a++) {
         for (let b = a + 1; b < indices.length; b++) {
           const idxA = indices[a];
@@ -227,7 +227,7 @@ function findCandidatePairs(
           candidatePairs.add(key);
         }
       }
-    }
+    });
   }
 
   postProgress(60);

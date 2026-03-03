@@ -54,6 +54,7 @@ export function ConjunctionPanel(): React.JSX.Element | null {
       const timer = setTimeout(() => setIsVisible(false), 280)
       return () => clearTimeout(timer)
     }
+    return undefined
   }, [status])
 
   const handleClear = useCallback(() => {

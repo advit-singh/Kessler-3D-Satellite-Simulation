@@ -186,8 +186,8 @@ export class SceneManager {
     this.scene.add(this.earth.group);
 
     this.sunLight = createSunLight();
-    this.scene.add(this.sunLight.directional);
-    this.scene.add(this.sunLight.ambient);
+    this.scene.add(this.sunLight.directionalLight);
+    this.scene.add(this.sunLight.ambientLight);
 
     this.orbitalObjects = createOrbitalObjects();
     this.scene.add(this.orbitalObjects.activeMesh);

@@ -35,7 +35,7 @@ export function ConjunctionEventCard({
   const borderColor = SEVERITY_BORDER_COLOR[event.severity]
 
   /* Compute time-to-event from now */
-  const tEventSeconds = (event.tca - Date.now()) / 1000
+  const tEventSeconds = (event.closestApproachEpochMs - Date.now()) / 1000
 
   return (
     <>
