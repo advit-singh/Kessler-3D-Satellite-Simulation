@@ -1,13 +1,8 @@
-# Kessler — README Blueprint
-# (This document IS the README.md for the repository root)
 **Version:** 1.0.0
 **Last Updated:** 2026-03-02
 
 ---
 
-<!-- The README renders on GitHub and should be visually clean.
-     ASCII art and sparse formatting reinforce the space-console aesthetic.
-     No emoji. No badges that aren't functional. No marketing fluff. -->
 ```
 ██╗  ██╗███████╗███████╗███████╗██╗     ███████╗██████╗
 ██║ ██╔╝██╔════╝██╔════╝██╔════╝██║     ██╔════╝██╔══██╗
