@@ -18,7 +18,6 @@ import type {
   PropagationWorkerRequest,
   PropagationWorkerResponse,
 } from '@/types'
-
 import type { SatRec } from 'satellite.js'
 
 /** Earth radius in km — conversion factor to scene units. */
