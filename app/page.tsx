@@ -26,7 +26,11 @@ import { useCatalogStore } from '@/store/catalog'
 
 import type { CatalogResponse } from '@/types'
 
-const CATALOG_ENDPOINT = '/api/tle/catalog'
+// The basePath prefix is inlined at build time by Next.js (NEXT_PUBLIC_* vars).
+// In dev it is empty; on GitHub Pages it is /Kessler---3D-Satellite-Simulation.
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
+const CATALOG_ENDPOINT = `${BASE_PATH}/api/tle/catalog`
+const DEMO_CATALOG_ENDPOINT = `${BASE_PATH}/data/demo-catalog.json`
 const FETCH_TIMEOUT_MS = 30_000
 
 /**
@@ -70,13 +74,46 @@ export default function HomePage(): React.JSX.Element {
     } catch (err: unknown) {
       console.error(
         JSON.stringify({
-          level: 'error',
-          event: 'CATALOG_FETCH_FAILED',
+          level: 'warn',
+          event: 'CATALOG_API_UNAVAILABLE',
           timestamp: new Date().toISOString(),
-          metadata: { error: err instanceof Error ? err.message : String(err) },
+          metadata: {
+            error: err instanceof Error ? err.message : String(err),
+            fallback: 'demo-catalog.json',
+          },
         })
       )
-      setLoading(false)
+
+      /* API is unreachable (e.g. GitHub Pages static hosting).
+         Fall back to the bundled demo catalog so the scene still renders. */
+      try {
+        const demoRes = await fetch(DEMO_CATALOG_ENDPOINT)
+        if (!demoRes.ok) throw new Error(`Demo catalog fetch: ${demoRes.status}`)
+        const objects = (await demoRes.json()) as CatalogResponse['objects']
+        const now = new Date().toISOString()
+        loadCatalog({
+          metadata: {
+            fetchedAt: now,
+            servedAt: now,
+            objectCount: objects.length,
+            source: 'DEMO',
+            ageSeconds: 0,
+            stale: false,
+            demo: true,
+          },
+          objects,
+        })
+      } catch (demErr: unknown) {
+        console.error(
+          JSON.stringify({
+            level: 'error',
+            event: 'CATALOG_FETCH_FAILED',
+            timestamp: new Date().toISOString(),
+            metadata: { error: demErr instanceof Error ? demErr.message : String(demErr) },
+          })
+        )
+        setLoading(false)
+      }
     }
   }, [loadCatalog, setLoading])
 

@@ -41,6 +41,7 @@ jobs:
     name: Unit & Integration Tests
     runs-on: ubuntu-latest
     needs: static-analysis
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 

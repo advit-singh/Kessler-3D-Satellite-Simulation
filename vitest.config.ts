@@ -12,6 +12,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
     pool: 'forks',
+    // Each test must complete within 8 s; keeps CI from hanging on regressions.
+    testTimeout: 8000,
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     exclude: ['tests/e2e/**'],
     coverage: {

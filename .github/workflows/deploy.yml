@@ -1,42 +1,68 @@
-name: Deploy
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [master]
+  workflow_dispatch:
+
+# Required permissions for GitHub Pages OIDC deployment
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment runs at a time; never cancel an in-progress deploy
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  deploy-production:
-    name: Deploy to Production
+  build:
+    name: Build Static Site
     runs-on: ubuntu-latest
-    environment: production
     steps:
       - uses: actions/checkout@v4
 
-      - name: Deploy to Vercel (production)
-        uses: amondnet/vercel-action@v25
+      - uses: pnpm/action-setup@v3
         with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          vercel-args: '--prod'
-          working-directory: ./
+          version: 9
 
-      - name: Verify deployment health
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build static export
         run: |
-          sleep 15
-          STATUS=$(curl -s https://kessler.app/api/health | jq -r '.status')
-          if [ "$STATUS" = "unhealthy" ]; then
-            echo "Health check failed: $STATUS"
-            exit 1
-          fi
-          echo "Deployment healthy: $STATUS"
-
-      - name: Create Sentry release
-        uses: getsentry/action-release@v1
+          # API routes are server-only (Node.js) and cannot run on GitHub Pages.
+          # Remove them before building so Next.js doesn't error on the dynamic
+          # [noradId] segment. The app falls back to demo-catalog.json at runtime.
+          rm -rf app/api
+          pnpm build
         env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_ORG: kessler
-          SENTRY_PROJECT: kessler-web
+          GITHUB_PAGES: 'true'
+          NEXT_PUBLIC_BASE_PATH: /Kessler---3D-Satellite-Simulation
+          NEXT_PUBLIC_APP_VERSION: ${{ github.sha }}
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          environment: production
-          version: ${{ github.sha }}
+          path: ./out
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
