@@ -16,7 +16,8 @@ import { useCatalogStore } from '@/store/catalog'
 
 type LoadingPhase =
   | 'INITIALIZING ORBITAL CATALOG...'
-  | 'FETCHING TLE CATALOG...'
+  | 'CONNECTING TO CELESTRAK...'
+  | 'PARSING TLE DATA...'
   | 'PROPAGATING OBJECTS...'
   | 'BUILDING SCENE...'
 
@@ -34,7 +35,7 @@ export function LoadingScreen(): React.JSX.Element | null {
   /* Progress through loading phases */
   useEffect(() => {
     if (isLoading && objectCount === 0) {
-      setPhase('FETCHING TLE CATALOG...')
+      setPhase('CONNECTING TO CELESTRAK...')
     } else if (isLoading && objectCount > 0) {
       setPhase('PROPAGATING OBJECTS...')
     } else if (isLoaded) {

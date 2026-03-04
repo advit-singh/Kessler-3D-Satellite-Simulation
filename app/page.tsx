@@ -21,39 +21,56 @@ import { StatusBar } from '@/components/hud/StatusBar'
 import { LoadingScreen } from '@/components/loading/LoadingScreen'
 import { ConjunctionPanel } from '@/components/panels/ConjunctionPanel'
 import { InfoPanel } from '@/components/panels/InfoPanel'
+import { fetchCatalogFromCelestrak } from '@/lib/fetch-celestrak-client'
 import { SceneCanvas } from '@/scene/SceneCanvas'
 import { useCatalogStore } from '@/store/catalog'
 
 import type { CatalogResponse } from '@/types'
 
-// The basePath prefix is inlined at build time by Next.js (NEXT_PUBLIC_* vars).
-// In dev it is empty; on GitHub Pages it is /Kessler---3D-Satellite-Simulation.
+/* basePath prefix for static assets (e.g. demo-catalog.json) */
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
-const CATALOG_ENDPOINT = `${BASE_PATH}/api/tle/catalog`
+const CATALOG_API_ENDPOINT = `${BASE_PATH}/api/tle/catalog`
 const DEMO_CATALOG_ENDPOINT = `${BASE_PATH}/data/demo-catalog.json`
-const FETCH_TIMEOUT_MS = 30_000
+const API_FETCH_TIMEOUT_MS = 10_000
 
 /**
- * Fetches the TLE catalog from the API with timeout and error handling.
+ * Attempts to fetch from the local API route (available in server deployments).
+ * Returns null if the API is unreachable (e.g. GitHub Pages static hosting).
  */
-async function fetchCatalog(): Promise<CatalogResponse> {
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
-
+async function tryApiFetch(): Promise<CatalogResponse | null> {
   try {
-    const response = await fetch(CATALOG_ENDPOINT, {
-      signal: controller.signal,
+    const response = await fetch(CATALOG_API_ENDPOINT, {
+      signal: AbortSignal.timeout(API_FETCH_TIMEOUT_MS),
       headers: { Accept: 'application/json' },
     })
+    if (!response.ok) return null
+    return (await response.json()) as CatalogResponse
+  } catch {
+    return null
+  }
+}
 
-    if (!response.ok) {
-      throw new Error(`Catalog fetch failed: ${response.status}`)
-    }
-
-    const data = (await response.json()) as CatalogResponse
-    return data
-  } finally {
-    clearTimeout(timeoutId)
+/**
+ * Loads demo catalog as a last-resort fallback.
+ */
+async function loadDemoFallback(): Promise<CatalogResponse> {
+  const demoRes = await fetch(DEMO_CATALOG_ENDPOINT)
+  if (!demoRes.ok) {
+    throw new Error(`Demo catalog fetch failed: ${demoRes.status}`)
+  }
+  const objects = (await demoRes.json()) as CatalogResponse['objects']
+  const now = new Date().toISOString()
+  return {
+    metadata: {
+      fetchedAt: now,
+      servedAt: now,
+      objectCount: objects.length,
+      source: 'DEMO',
+      ageSeconds: 0,
+      stale: false,
+      demo: true,
+    },
+    objects,
   }
 }
 
@@ -68,14 +85,39 @@ export default function HomePage(): React.JSX.Element {
 
     setLoading(true)
 
+    /**
+     * Data resolution chain (mirrors server-side API route logic):
+     *   1. Local API route (/api/tle/catalog) — available on server deployments
+     *   2. Direct CelesTrak fetch (client-side) — real data on static hosting
+     *   3. Bundled demo catalog — guaranteed offline fallback
+     */
     try {
-      const catalogResponse = await fetchCatalog()
-      loadCatalog(catalogResponse)
+      /* Step 1: Try local API (fast path for server deployments) */
+      const apiResult = await tryApiFetch()
+      if (apiResult && apiResult.objects.length > 0) {
+        loadCatalog(apiResult)
+        return
+      }
+
+      /* Step 2: Fetch real data directly from CelesTrak */
+      // eslint-disable-next-line no-console
+      console.info(
+        JSON.stringify({
+          level: 'info',
+          event: 'CELESTRAK_DIRECT_FETCH',
+          timestamp: new Date().toISOString(),
+          metadata: {
+            reason: 'API route unavailable, fetching from CelesTrak directly',
+          },
+        })
+      )
+      const celestrakResult = await fetchCatalogFromCelestrak()
+      loadCatalog(celestrakResult)
     } catch (err: unknown) {
       console.error(
         JSON.stringify({
           level: 'warn',
-          event: 'CATALOG_API_UNAVAILABLE',
+          event: 'CELESTRAK_DIRECT_FETCH_FAILED',
           timestamp: new Date().toISOString(),
           metadata: {
             error: err instanceof Error ? err.message : String(err),
@@ -84,32 +126,19 @@ export default function HomePage(): React.JSX.Element {
         })
       )
 
-      /* API is unreachable (e.g. GitHub Pages static hosting).
-         Fall back to the bundled demo catalog so the scene still renders. */
+      /* Step 3: Demo fallback — last resort */
       try {
-        const demoRes = await fetch(DEMO_CATALOG_ENDPOINT)
-        if (!demoRes.ok) throw new Error(`Demo catalog fetch: ${demoRes.status}`)
-        const objects = (await demoRes.json()) as CatalogResponse['objects']
-        const now = new Date().toISOString()
-        loadCatalog({
-          metadata: {
-            fetchedAt: now,
-            servedAt: now,
-            objectCount: objects.length,
-            source: 'DEMO',
-            ageSeconds: 0,
-            stale: false,
-            demo: true,
-          },
-          objects,
-        })
+        const demoResult = await loadDemoFallback()
+        loadCatalog(demoResult)
       } catch (demErr: unknown) {
         console.error(
           JSON.stringify({
             level: 'error',
-            event: 'CATALOG_FETCH_FAILED',
+            event: 'ALL_CATALOG_SOURCES_FAILED',
             timestamp: new Date().toISOString(),
-            metadata: { error: demErr instanceof Error ? demErr.message : String(demErr) },
+            metadata: {
+              error: demErr instanceof Error ? demErr.message : String(demErr),
+            },
           })
         )
         setLoading(false)

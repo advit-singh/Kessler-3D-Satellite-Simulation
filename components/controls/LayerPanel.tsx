@@ -13,6 +13,7 @@ import { useState, useCallback, useEffect } from 'react'
 
 import { useCatalogStore } from '@/store/catalog'
 import { useFilterStore } from '@/store/filter'
+import { usePanelCoordStore } from '@/store/panel-coord'
 
 type LayerState = {
   isOrbitRingsVisible: boolean
@@ -27,7 +28,9 @@ const DEFAULT_LAYERS: LayerState = {
 }
 
 export function LayerPanel(): React.JSX.Element {
-  const [isOpen, setIsOpen] = useState(false)
+  const isOpen = usePanelCoordStore(s => s.activeRightPanel === 'layer')
+  const togglePanel = usePanelCoordStore(s => s.togglePanel)
+  const closePanel = usePanelCoordStore(s => s.closePanel)
   const [layers, setLayers] = useState<LayerState>(DEFAULT_LAYERS)
 
   const showPayloads = useFilterStore(s => s.showPayloads)
@@ -37,19 +40,19 @@ export function LayerPanel(): React.JSX.Element {
   const visibleCount = useCatalogStore(s => s.visibleCount)
   const reapplyFilters = useCatalogStore(s => s.reapplyFilters)
 
-  const togglePanel = useCallback(() => {
-    setIsOpen(prev => !prev)
-  }, [])
+  const handleTogglePanel = useCallback(() => {
+    togglePanel('layer')
+  }, [togglePanel])
 
   /* Close on Escape */
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false)
+      if (e.key === 'Escape') closePanel()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen])
+  }, [isOpen, closePanel])
 
   const toggleObjectType = useCallback(
     (key: 'showPayloads' | 'showRocketBodies' | 'showDebris') => {
@@ -69,7 +72,7 @@ export function LayerPanel(): React.JSX.Element {
       {/* Collapsed trigger button */}
       <button
         className="layer-trigger"
-        onClick={togglePanel}
+        onClick={handleTogglePanel}
         aria-label="Toggle visual layers panel"
       >
         <span className="layer-trigger__icon">⊞</span>

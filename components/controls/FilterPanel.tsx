@@ -14,6 +14,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { GhostButton } from '@/components/shared/GhostButton'
 import { useCatalogStore } from '@/store/catalog'
 import { useFilterStore } from '@/store/filter'
+import { usePanelCoordStore } from '@/store/panel-coord'
 
 import type { OrbitalRegime, OperationalStatus } from '@/types'
 
@@ -32,7 +33,9 @@ const STATUS_OPTIONS: Array<{ value: OperationalStatus; label: string }> = [
 ]
 
 export function FilterPanel(): React.JSX.Element {
-  const [isOpen, setIsOpen] = useState(false)
+  const isOpen = usePanelCoordStore(s => s.activeRightPanel === 'filter')
+  const togglePanel = usePanelCoordStore(s => s.togglePanel)
+  const closePanel = usePanelCoordStore(s => s.closePanel)
 
   const countries = useFilterStore(s => s.countries)
   const altitudeMin_km = useFilterStore(s => s.altitudeMin_km)
@@ -61,19 +64,19 @@ export function FilterPanel(): React.JSX.Element {
 
   const [countryInput, setCountryInput] = useState('')
 
-  const togglePanel = useCallback(() => {
-    setIsOpen(prev => !prev)
-  }, [])
+  const handleTogglePanel = useCallback(() => {
+    togglePanel('filter')
+  }, [togglePanel])
 
   /* Close on Escape */
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false)
+      if (e.key === 'Escape') closePanel()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen])
+  }, [isOpen, closePanel])
 
   const handleApplyFilters = useCallback(() => {
     reapplyFilters()
@@ -207,7 +210,7 @@ export function FilterPanel(): React.JSX.Element {
       {/* Trigger button */}
       <button
         className="filter-trigger"
-        onClick={togglePanel}
+        onClick={handleTogglePanel}
         aria-label="Toggle filter panel"
       >
         <span className="filter-trigger__label">
@@ -395,7 +398,7 @@ export function FilterPanel(): React.JSX.Element {
         .filter-trigger {
           position: fixed;
           top: 16px;
-          right: 180px;
+          right: 128px;
           z-index: 100;
           display: flex;
           align-items: center;
@@ -422,7 +425,7 @@ export function FilterPanel(): React.JSX.Element {
           position: fixed;
           top: 64px;
           right: 16px;
-          z-index: 101;
+          z-index: 102;
           width: 280px;
           max-height: calc(100vh - 100px);
           overflow-y: auto;

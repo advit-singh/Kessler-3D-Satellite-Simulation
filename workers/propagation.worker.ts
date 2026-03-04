@@ -19,8 +19,27 @@ import type {
   PropagationWorkerResponse,
 } from '@/types'
 
+import type { SatRec } from 'satellite.js'
+
 /** Earth radius in km — conversion factor to scene units. */
 const EARTH_RADIUS_KM = 6371
+
+/**
+ * WHY satrec cache: twoline2satrec() is expensive (~0.1ms per call).
+ * For 10k objects, that's 1s per propagation cycle wasted on parsing
+ * TLE strings that haven't changed. Cache by "tle1+tle2" hash.
+ */
+const satrecCache = new Map<string, SatRec>()
+
+function getCachedSatrec(tle1: string, tle2: string): SatRec {
+  const key = tle1 + tle2
+  const cached = satrecCache.get(key)
+  if (cached) return cached
+
+  const satrec = satellite.twoline2satrec(tle1, tle2)
+  satrecCache.set(key, satrec)
+  return satrec
+}
 
 /**
  * Handles incoming propagation batch requests.
@@ -49,7 +68,7 @@ function handlePropagateBatch(
     }
 
     try {
-      const satrec = satellite.twoline2satrec(tle.tle1, tle.tle2)
+      const satrec = getCachedSatrec(tle.tle1, tle.tle2)
       const result = satellite.propagate(satrec, date)
 
       /* satellite.js returns false on propagation failure */
