@@ -24,7 +24,7 @@
     "next": "14.2.35",
     "three": "^0.160.0",
     "zustand": "^4",
-    "satellite.js": "^4",
+    "satellite.js": "^7",
     "lucide-react": "latest"
   },
   "devDependencies": {
